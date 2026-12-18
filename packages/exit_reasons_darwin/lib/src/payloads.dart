@@ -220,7 +220,7 @@ ExitRecord crashRecord(Map<String, Object?> d, DateTime end) {
         : ExitTrace(frames: trace, signalName: signalName),
     rawReason: exceptionType,
     rawStatus: signal,
-    description: meta['terminationReason'] as String?,
+    description: _string(meta['terminationReason']),
   );
 }
 
@@ -238,7 +238,7 @@ ExitRecord hangRecord(Map<String, Object?> d, DateTime end) {
     pid: _int(meta['pid']),
     build: _build(meta['appVersion'], meta['appBuildVersion']),
     trace: trace == null ? null : ExitTrace(frames: trace),
-    description: meta['hangDuration'] as String?,
+    description: _string(meta['hangDuration']),
   );
 }
 
@@ -272,8 +272,8 @@ List<ExitFrame>? crashingThread(Map<String, Object?>? tree) {
     final f = _object(level.first, 'a frame');
     frames.add(
       ExitFrame(
-        module: f['binaryName'] as String?,
-        buildId: f['binaryUUID'] as String?,
+        module: _string(f['binaryName']),
+        buildId: _string(f['binaryUUID']),
         relativePc: _int(f['offsetIntoBinaryTextSegment']),
       ),
     );
@@ -343,6 +343,14 @@ bool _multipleVersions(Object? v) => switch (v) {
 int? _int(Object? v) => switch (v) {
   final int n => n,
   final num n => n.toInt(),
+  _ => null,
+};
+
+/// [v] when it is a string, and null for anything else, as [_int] reads a
+/// number: one field of a surprising type costs that field, not every record
+/// in the payload.
+String? _string(Object? v) => switch (v) {
+  final String s => s,
   _ => null,
 };
 

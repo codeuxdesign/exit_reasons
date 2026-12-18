@@ -258,6 +258,33 @@ void main() {
       expect(frames, hasLength(maxFrames));
     });
 
+    test('a text field that is not text is left out, and the record kept', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        _crashMeta(j)['terminationReason'] = 11;
+        final root =
+            (_crashStacks(j).first!
+                    as Map<String, Object?>)['callStackRootFrames']!
+                as List<Object?>;
+        (root.first! as Map<String, Object?>)['binaryName'] = 7;
+        final hang =
+            (j['hangDiagnostics']! as List<Object?>).first!
+                as Map<String, Object?>;
+        (hang['diagnosticMetaData']! as Map<String, Object?>)['hangDuration'] =
+            2.5;
+      });
+      final records = recordsOf(payload(PayloadKind.diagnostic, json));
+      expect(records, hasLength(2));
+      final crash = records.first.record;
+      expect(crash.description, isNull);
+      expect(crash.trace!.frames, hasLength(4));
+      expect(crash.trace!.frames.first.module, isNull);
+      expect(
+        crash.trace!.frames.first.buildId,
+        'A11BF433-17AB-3F01-88BC-54C467CE6287',
+      );
+      expect(records.last.record.description, isNull);
+    });
+
     test('no build without both the version and the build number', () {
       final json = edited('diagnostic_payload.json', (j) {
         _crashMeta(j).remove('appVersion');
