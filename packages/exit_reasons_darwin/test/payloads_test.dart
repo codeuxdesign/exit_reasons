@@ -327,6 +327,58 @@ void main() {
     });
   });
 
+  group('a payload an iPhone delivered', () {
+    // xr_crash_payload.json is the payload MetricKit delivered on an iPhone
+    // XR (iOS 18.7.12) after the example app's abort() button, taken off the
+    // phone as the plugin stored it. Its frames were checked against the
+    // build's dSYMs: frames 4 to 6 are ExitsPageState._crashNative.
+    late ExitRecord crash;
+
+    setUp(() {
+      final records = recordsOf(
+        StoredPayload(
+          id: 'xr',
+          kind: PayloadKind.diagnostic,
+          begin: DateTime.utc(2026, 12, 18, 21, 32),
+          end: DateTime.utc(2026, 12, 18, 21, 32),
+          json: fixture('xr_crash_payload.json'),
+        ),
+      );
+      expect(records, hasLength(1));
+      expect(records.single.keys, ['crash/0']);
+      crash = records.single.record;
+    });
+
+    test('is one crash-native abort that counts 0', () {
+      expect(crash.reason, ExitReason.crashNative);
+      expect(crash.count, 0);
+      expect(crash.pid, 5766);
+      expect(crash.build, '1.0.0+1');
+      expect(crash.rawReason, 10);
+      expect(crash.rawStatus, 6);
+      expect(crash.description, isNull);
+      expect(crash.trace!.signalName, 'SIGABRT');
+    });
+
+    test('carries the attributed thread of twelve, innermost first', () {
+      final frames = crash.trace!.frames;
+      expect(frames, hasLength(55));
+      expect(frames.map((f) => f.moduleName).take(4), [
+        'libsystem_kernel.dylib',
+        'libsystem_pthread.dylib',
+        'libsystem_c.dylib',
+        'App',
+      ]);
+      expect(frames.last.moduleName, 'dyld');
+      expect(frames[frames.length - 2].moduleName, 'Runner');
+      expect(
+        frames[4].toString(),
+        'pc 000000000012d840  App '
+        '(BuildId: C38CB470-AA2F-667C-7C12-6C895572ACC8)',
+      );
+    });
+  });
+
   group('malformed payloads', () {
     test('JSON that is not JSON', () {
       expect(

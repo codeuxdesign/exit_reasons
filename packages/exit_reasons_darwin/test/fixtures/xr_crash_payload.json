@@ -1,0 +1,1163 @@
+{
+  "timeStampEnd" : "2026-12-18 21:32:00",
+  "timeStampBegin" : "2026-12-18 21:32:00",
+  "crashDiagnostics" : [
+    {
+      "version" : "1.0.0",
+      "callStackTree" : {
+        "callStacks" : [
+          {
+            "threadAttributed" : true,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 45532,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                    "offsetIntoBinaryTextSegment" : 31772,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "902F559D-CE00-33C0-8DE1-86E302A2CBEE",
+                        "offsetIntoBinaryTextSegment" : 487776,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                            "offsetIntoBinaryTextSegment" : 2204308,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                "offsetIntoBinaryTextSegment" : 1235008,
+                                "sampleCount" : 1,
+                                "subFrames" : [
+                                  {
+                                    "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                    "offsetIntoBinaryTextSegment" : 1233484,
+                                    "sampleCount" : 1,
+                                    "subFrames" : [
+                                      {
+                                        "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                        "offsetIntoBinaryTextSegment" : 1233344,
+                                        "sampleCount" : 1,
+                                        "subFrames" : [
+                                          {
+                                            "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                            "offsetIntoBinaryTextSegment" : 711760,
+                                            "sampleCount" : 1,
+                                            "subFrames" : [
+                                              {
+                                                "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                "offsetIntoBinaryTextSegment" : 711936,
+                                                "sampleCount" : 1,
+                                                "subFrames" : [
+                                                  {
+                                                    "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                    "offsetIntoBinaryTextSegment" : 1471080,
+                                                    "sampleCount" : 1,
+                                                    "subFrames" : [
+                                                      {
+                                                        "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                        "offsetIntoBinaryTextSegment" : 1876592,
+                                                        "sampleCount" : 1,
+                                                        "subFrames" : [
+                                                          {
+                                                            "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                            "offsetIntoBinaryTextSegment" : 1710988,
+                                                            "sampleCount" : 1,
+                                                            "subFrames" : [
+                                                              {
+                                                                "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                "offsetIntoBinaryTextSegment" : 1710808,
+                                                                "sampleCount" : 1,
+                                                                "subFrames" : [
+                                                                  {
+                                                                    "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                    "offsetIntoBinaryTextSegment" : 881016,
+                                                                    "sampleCount" : 1,
+                                                                    "subFrames" : [
+                                                                      {
+                                                                        "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                        "offsetIntoBinaryTextSegment" : 880416,
+                                                                        "sampleCount" : 1,
+                                                                        "subFrames" : [
+                                                                          {
+                                                                            "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                            "offsetIntoBinaryTextSegment" : 302112,
+                                                                            "sampleCount" : 1,
+                                                                            "subFrames" : [
+                                                                              {
+                                                                                "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                "offsetIntoBinaryTextSegment" : 301596,
+                                                                                "sampleCount" : 1,
+                                                                                "subFrames" : [
+                                                                                  {
+                                                                                    "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                    "offsetIntoBinaryTextSegment" : 301348,
+                                                                                    "sampleCount" : 1,
+                                                                                    "subFrames" : [
+                                                                                      {
+                                                                                        "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                        "offsetIntoBinaryTextSegment" : 300048,
+                                                                                        "sampleCount" : 1,
+                                                                                        "subFrames" : [
+                                                                                          {
+                                                                                            "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                            "offsetIntoBinaryTextSegment" : 2121108,
+                                                                                            "sampleCount" : 1,
+                                                                                            "subFrames" : [
+                                                                                              {
+                                                                                                "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                                "offsetIntoBinaryTextSegment" : 2120972,
+                                                                                                "sampleCount" : 1,
+                                                                                                "subFrames" : [
+                                                                                                  {
+                                                                                                    "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                                    "offsetIntoBinaryTextSegment" : 41512,
+                                                                                                    "sampleCount" : 1,
+                                                                                                    "subFrames" : [
+                                                                                                      {
+                                                                                                        "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                                        "offsetIntoBinaryTextSegment" : 182404,
+                                                                                                        "sampleCount" : 1,
+                                                                                                        "subFrames" : [
+                                                                                                          {
+                                                                                                            "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                                            "offsetIntoBinaryTextSegment" : 182292,
+                                                                                                            "sampleCount" : 1,
+                                                                                                            "subFrames" : [
+                                                                                                              {
+                                                                                                                "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                                                "offsetIntoBinaryTextSegment" : 185708,
+                                                                                                                "sampleCount" : 1,
+                                                                                                                "subFrames" : [
+                                                                                                                  {
+                                                                                                                    "binaryUUID" : "C38CB470-AA2F-667C-7C12-6C895572ACC8",
+                                                                                                                    "offsetIntoBinaryTextSegment" : 2214192,
+                                                                                                                    "sampleCount" : 1,
+                                                                                                                    "subFrames" : [
+                                                                                                                      {
+                                                                                                                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                        "offsetIntoBinaryTextSegment" : 5907444,
+                                                                                                                        "sampleCount" : 1,
+                                                                                                                        "subFrames" : [
+                                                                                                                          {
+                                                                                                                            "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                            "offsetIntoBinaryTextSegment" : 7028664,
+                                                                                                                            "sampleCount" : 1,
+                                                                                                                            "subFrames" : [
+                                                                                                                              {
+                                                                                                                                "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                                "offsetIntoBinaryTextSegment" : 1228224,
+                                                                                                                                "sampleCount" : 1,
+                                                                                                                                "subFrames" : [
+                                                                                                                                  {
+                                                                                                                                    "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                                    "offsetIntoBinaryTextSegment" : 1185464,
+                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                    "subFrames" : [
+                                                                                                                                      {
+                                                                                                                                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                                        "offsetIntoBinaryTextSegment" : 1100860,
+                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                        "subFrames" : [
+                                                                                                                                          {
+                                                                                                                                            "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                                            "offsetIntoBinaryTextSegment" : 151808,
+                                                                                                                                            "sampleCount" : 1,
+                                                                                                                                            "subFrames" : [
+                                                                                                                                              {
+                                                                                                                                                "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                                                                                                                "offsetIntoBinaryTextSegment" : 420912,
+                                                                                                                                                "sampleCount" : 1,
+                                                                                                                                                "subFrames" : [
+                                                                                                                                                  {
+                                                                                                                                                    "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                    "offsetIntoBinaryTextSegment" : 636936,
+                                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                                    "subFrames" : [
+                                                                                                                                                      {
+                                                                                                                                                        "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                        "offsetIntoBinaryTextSegment" : 299932,
+                                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                                        "subFrames" : [
+                                                                                                                                                          {
+                                                                                                                                                            "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                            "offsetIntoBinaryTextSegment" : 338984,
+                                                                                                                                                            "sampleCount" : 1,
+                                                                                                                                                            "subFrames" : [
+                                                                                                                                                              {
+                                                                                                                                                                "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                "offsetIntoBinaryTextSegment" : 390408,
+                                                                                                                                                                "sampleCount" : 1,
+                                                                                                                                                                "subFrames" : [
+                                                                                                                                                                  {
+                                                                                                                                                                    "binaryUUID" : "5156CF99-D183-3D5A-844D-3BF027998A81",
+                                                                                                                                                                    "offsetIntoBinaryTextSegment" : 31920,
+                                                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                                                    "subFrames" : [
+                                                                                                                                                                      {
+                                                                                                                                                                        "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                        "offsetIntoBinaryTextSegment" : 68000,
+                                                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                                                        "subFrames" : [
+                                                                                                                                                                          {
+                                                                                                                                                                            "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                            "offsetIntoBinaryTextSegment" : 64484,
+                                                                                                                                                                            "sampleCount" : 1,
+                                                                                                                                                                            "subFrames" : [
+                                                                                                                                                                              {
+                                                                                                                                                                                "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                "offsetIntoBinaryTextSegment" : 38116,
+                                                                                                                                                                                "sampleCount" : 1,
+                                                                                                                                                                                "subFrames" : [
+                                                                                                                                                                                  {
+                                                                                                                                                                                    "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                    "offsetIntoBinaryTextSegment" : 37892,
+                                                                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                                                                    "subFrames" : [
+                                                                                                                                                                                      {
+                                                                                                                                                                                        "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                        "offsetIntoBinaryTextSegment" : 35508,
+                                                                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                                                                        "subFrames" : [
+                                                                                                                                                                                          {
+                                                                                                                                                                                            "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                            "offsetIntoBinaryTextSegment" : 16868,
+                                                                                                                                                                                            "sampleCount" : 1,
+                                                                                                                                                                                            "subFrames" : [
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                                                                                                                                                                                "offsetIntoBinaryTextSegment" : 67260,
+                                                                                                                                                                                                "sampleCount" : 1,
+                                                                                                                                                                                                "subFrames" : [
+                                                                                                                                                                                                  {
+                                                                                                                                                                                                    "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                                                                                                                                                                                    "offsetIntoBinaryTextSegment" : 66772,
+                                                                                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                                                                                    "subFrames" : [
+                                                                                                                                                                                                      {
+                                                                                                                                                                                                        "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                                                                                                                                                                                        "offsetIntoBinaryTextSegment" : 66352,
+                                                                                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                                                                                        "subFrames" : [
+                                                                                                                                                                                                          {
+                                                                                                                                                                                                            "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                                                                                                                                                                                            "offsetIntoBinaryTextSegment" : 68784,
+                                                                                                                                                                                                            "sampleCount" : 1,
+                                                                                                                                                                                                            "subFrames" : [
+                                                                                                                                                                                                              {
+                                                                                                                                                                                                                "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                                                                                                                                                                                                "offsetIntoBinaryTextSegment" : 75884,
+                                                                                                                                                                                                                "sampleCount" : 1,
+                                                                                                                                                                                                                "subFrames" : [
+                                                                                                                                                                                                                  {
+                                                                                                                                                                                                                    "binaryUUID" : "6F98303A-8A76-36DD-9B51-0AD06FE5335E",
+                                                                                                                                                                                                                    "offsetIntoBinaryTextSegment" : 5204,
+                                                                                                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                                                                                                    "subFrames" : [
+                                                                                                                                                                                                                      {
+                                                                                                                                                                                                                        "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                                                        "offsetIntoBinaryTextSegment" : 1266084,
+                                                                                                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                                                                                                        "subFrames" : [
+                                                                                                                                                                                                                          {
+                                                                                                                                                                                                                            "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                                                            "offsetIntoBinaryTextSegment" : 1051176,
+                                                                                                                                                                                                                            "sampleCount" : 1,
+                                                                                                                                                                                                                            "subFrames" : [
+                                                                                                                                                                                                                              {
+                                                                                                                                                                                                                                "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                                                                                                                                                                                                "offsetIntoBinaryTextSegment" : 1974424,
+                                                                                                                                                                                                                                "sampleCount" : 1,
+                                                                                                                                                                                                                                "subFrames" : [
+                                                                                                                                                                                                                                  {
+                                                                                                                                                                                                                                    "binaryUUID" : "BB060D55-FC0B-3074-8539-B7763BA34CC6",
+                                                                                                                                                                                                                                    "offsetIntoBinaryTextSegment" : 17084,
+                                                                                                                                                                                                                                    "sampleCount" : 1,
+                                                                                                                                                                                                                                    "subFrames" : [
+                                                                                                                                                                                                                                      {
+                                                                                                                                                                                                                                        "binaryUUID" : "3B2B51CF-0657-3DA4-8C1F-211B13A55465",
+                                                                                                                                                                                                                                        "offsetIntoBinaryTextSegment" : 257800,
+                                                                                                                                                                                                                                        "sampleCount" : 1,
+                                                                                                                                                                                                                                        "binaryName" : "dyld",
+                                                                                                                                                                                                                                        "address" : 7545360136
+                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                    ],
+                                                                                                                                                                                                                                    "binaryName" : "Runner",
+                                                                                                                                                                                                                                    "address" : 4334273212
+                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                                "binaryName" : "UIKitCore",
+                                                                                                                                                                                                                                "address" : 6930800792
+                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                            ],
+                                                                                                                                                                                                                            "binaryName" : "UIKitCore",
+                                                                                                                                                                                                                            "address" : 6929877544
+                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                                        "binaryName" : "UIKitCore",
+                                                                                                                                                                                                                        "address" : 6930092452
+                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                    ],
+                                                                                                                                                                                                                    "binaryName" : "GraphicsServices",
+                                                                                                                                                                                                                    "address" : 8187008084
+                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                ],
+                                                                                                                                                                                                                "binaryName" : "CoreFoundation",
+                                                                                                                                                                                                                "address" : 6885898348
+                                                                                                                                                                                                              }
+                                                                                                                                                                                                            ],
+                                                                                                                                                                                                            "binaryName" : "CoreFoundation",
+                                                                                                                                                                                                            "address" : 6885891248
+                                                                                                                                                                                                          }
+                                                                                                                                                                                                        ],
+                                                                                                                                                                                                        "binaryName" : "CoreFoundation",
+                                                                                                                                                                                                        "address" : 6885888816
+                                                                                                                                                                                                      }
+                                                                                                                                                                                                    ],
+                                                                                                                                                                                                    "binaryName" : "CoreFoundation",
+                                                                                                                                                                                                    "address" : 6885889236
+                                                                                                                                                                                                  }
+                                                                                                                                                                                                ],
+                                                                                                                                                                                                "binaryName" : "CoreFoundation",
+                                                                                                                                                                                                "address" : 6885889724
+                                                                                                                                                                                              }
+                                                                                                                                                                                            ],
+                                                                                                                                                                                            "binaryName" : "UIKitCore",
+                                                                                                                                                                                            "address" : 6928843236
+                                                                                                                                                                                          }
+                                                                                                                                                                                        ],
+                                                                                                                                                                                        "binaryName" : "UIKitCore",
+                                                                                                                                                                                        "address" : 6928861876
+                                                                                                                                                                                      }
+                                                                                                                                                                                    ],
+                                                                                                                                                                                    "binaryName" : "UIKitCore",
+                                                                                                                                                                                    "address" : 6928864260
+                                                                                                                                                                                  }
+                                                                                                                                                                                ],
+                                                                                                                                                                                "binaryName" : "UIKitCore",
+                                                                                                                                                                                "address" : 6928864484
+                                                                                                                                                                              }
+                                                                                                                                                                            ],
+                                                                                                                                                                            "binaryName" : "UIKitCore",
+                                                                                                                                                                            "address" : 6928890852
+                                                                                                                                                                          }
+                                                                                                                                                                        ],
+                                                                                                                                                                        "binaryName" : "UIKitCore",
+                                                                                                                                                                        "address" : 6928894368
+                                                                                                                                                                      }
+                                                                                                                                                                    ],
+                                                                                                                                                                    "binaryName" : "UIKit",
+                                                                                                                                                                    "address" : 10051935408
+                                                                                                                                                                  }
+                                                                                                                                                                ],
+                                                                                                                                                                "binaryName" : "UIKitCore",
+                                                                                                                                                                "address" : 6929216776
+                                                                                                                                                              }
+                                                                                                                                                            ],
+                                                                                                                                                            "binaryName" : "UIKitCore",
+                                                                                                                                                            "address" : 6929165352
+                                                                                                                                                          }
+                                                                                                                                                        ],
+                                                                                                                                                        "binaryName" : "UIKitCore",
+                                                                                                                                                        "address" : 6929126300
+                                                                                                                                                      }
+                                                                                                                                                    ],
+                                                                                                                                                    "binaryName" : "UIKitCore",
+                                                                                                                                                    "address" : 6929463304
+                                                                                                                                                  }
+                                                                                                                                                ],
+                                                                                                                                                "binaryName" : "Flutter",
+                                                                                                                                                "address" : 4349701168
+                                                                                                                                              }
+                                                                                                                                            ],
+                                                                                                                                            "binaryName" : "Flutter",
+                                                                                                                                            "address" : 4349432064
+                                                                                                                                          }
+                                                                                                                                        ],
+                                                                                                                                        "binaryName" : "Flutter",
+                                                                                                                                        "address" : 4350381116
+                                                                                                                                      }
+                                                                                                                                    ],
+                                                                                                                                    "binaryName" : "Flutter",
+                                                                                                                                    "address" : 4350465720
+                                                                                                                                  }
+                                                                                                                                ],
+                                                                                                                                "binaryName" : "Flutter",
+                                                                                                                                "address" : 4350508480
+                                                                                                                              }
+                                                                                                                            ],
+                                                                                                                            "binaryName" : "Flutter",
+                                                                                                                            "address" : 4356308920
+                                                                                                                          }
+                                                                                                                        ],
+                                                                                                                        "binaryName" : "Flutter",
+                                                                                                                        "address" : 4355187700
+                                                                                                                      }
+                                                                                                                    ],
+                                                                                                                    "binaryName" : "App",
+                                                                                                                    "address" : 4401187120
+                                                                                                                  }
+                                                                                                                ],
+                                                                                                                "binaryName" : "App",
+                                                                                                                "address" : 4399158636
+                                                                                                              }
+                                                                                                            ],
+                                                                                                            "binaryName" : "App",
+                                                                                                            "address" : 4399155220
+                                                                                                          }
+                                                                                                        ],
+                                                                                                        "binaryName" : "App",
+                                                                                                        "address" : 4399155332
+                                                                                                      }
+                                                                                                    ],
+                                                                                                    "binaryName" : "App",
+                                                                                                    "address" : 4399014440
+                                                                                                  }
+                                                                                                ],
+                                                                                                "binaryName" : "App",
+                                                                                                "address" : 4401093900
+                                                                                              }
+                                                                                            ],
+                                                                                            "binaryName" : "App",
+                                                                                            "address" : 4401094036
+                                                                                          }
+                                                                                        ],
+                                                                                        "binaryName" : "App",
+                                                                                        "address" : 4399272976
+                                                                                      }
+                                                                                    ],
+                                                                                    "binaryName" : "App",
+                                                                                    "address" : 4399274276
+                                                                                  }
+                                                                                ],
+                                                                                "binaryName" : "App",
+                                                                                "address" : 4399274524
+                                                                              }
+                                                                            ],
+                                                                            "binaryName" : "App",
+                                                                            "address" : 4399275040
+                                                                          }
+                                                                        ],
+                                                                        "binaryName" : "App",
+                                                                        "address" : 4399853344
+                                                                      }
+                                                                    ],
+                                                                    "binaryName" : "App",
+                                                                    "address" : 4399853944
+                                                                  }
+                                                                ],
+                                                                "binaryName" : "App",
+                                                                "address" : 4400683736
+                                                              }
+                                                            ],
+                                                            "binaryName" : "App",
+                                                            "address" : 4400683916
+                                                          }
+                                                        ],
+                                                        "binaryName" : "App",
+                                                        "address" : 4400849520
+                                                      }
+                                                    ],
+                                                    "binaryName" : "App",
+                                                    "address" : 4400444008
+                                                  }
+                                                ],
+                                                "binaryName" : "App",
+                                                "address" : 4399684864
+                                              }
+                                            ],
+                                            "binaryName" : "App",
+                                            "address" : 4399684688
+                                          }
+                                        ],
+                                        "binaryName" : "App",
+                                        "address" : 4400206272
+                                      }
+                                    ],
+                                    "binaryName" : "App",
+                                    "address" : 4400206412
+                                  }
+                                ],
+                                "binaryName" : "App",
+                                "address" : 4400207936
+                              }
+                            ],
+                            "binaryName" : "App",
+                            "address" : 4401177236
+                          }
+                        ],
+                        "binaryName" : "libsystem_c.dylib",
+                        "address" : 7020446048
+                      }
+                    ],
+                    "binaryName" : "libsystem_pthread.dylib",
+                    "address" : 9218632732
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254407132
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                "offsetIntoBinaryTextSegment" : 2724,
+                "sampleCount" : 1,
+                "binaryName" : "libsystem_pthread.dylib",
+                "address" : 9218603684
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                "offsetIntoBinaryTextSegment" : 2724,
+                "sampleCount" : 1,
+                "binaryName" : "libsystem_pthread.dylib",
+                "address" : 9218603684
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 3300,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                    "offsetIntoBinaryTextSegment" : 17308,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                        "offsetIntoBinaryTextSegment" : 17080,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                            "offsetIntoBinaryTextSegment" : 16640,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                "offsetIntoBinaryTextSegment" : 75056,
+                                "sampleCount" : 1,
+                                "subFrames" : [
+                                  {
+                                    "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                    "offsetIntoBinaryTextSegment" : 69152,
+                                    "sampleCount" : 1,
+                                    "subFrames" : [
+                                      {
+                                        "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                        "offsetIntoBinaryTextSegment" : 75884,
+                                        "sampleCount" : 1,
+                                        "subFrames" : [
+                                          {
+                                            "binaryUUID" : "D7146625-C12E-3A72-BD4B-728121E051A8",
+                                            "offsetIntoBinaryTextSegment" : 63388,
+                                            "sampleCount" : 1,
+                                            "subFrames" : [
+                                              {
+                                                "binaryUUID" : "D7146625-C12E-3A72-BD4B-728121E051A8",
+                                                "offsetIntoBinaryTextSegment" : 86048,
+                                                "sampleCount" : 1,
+                                                "subFrames" : [
+                                                  {
+                                                    "binaryUUID" : "7C334577-517A-3DE9-9F2F-58123A3B9217",
+                                                    "offsetIntoBinaryTextSegment" : 1176732,
+                                                    "sampleCount" : 1,
+                                                    "subFrames" : [
+                                                      {
+                                                        "binaryUUID" : "D7146625-C12E-3A72-BD4B-728121E051A8",
+                                                        "offsetIntoBinaryTextSegment" : 481284,
+                                                        "sampleCount" : 1,
+                                                        "subFrames" : [
+                                                          {
+                                                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                                            "offsetIntoBinaryTextSegment" : 13124,
+                                                            "sampleCount" : 1,
+                                                            "subFrames" : [
+                                                              {
+                                                                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                                                "offsetIntoBinaryTextSegment" : 2744,
+                                                                "sampleCount" : 1,
+                                                                "binaryName" : "libsystem_pthread.dylib",
+                                                                "address" : 9218603704
+                                                              }
+                                                            ],
+                                                            "binaryName" : "libsystem_pthread.dylib",
+                                                            "address" : 9218614084
+                                                          }
+                                                        ],
+                                                        "binaryName" : "Foundation",
+                                                        "address" : 6865836036
+                                                      }
+                                                    ],
+                                                    "binaryName" : "UIKitCore",
+                                                    "address" : 6930003100
+                                                  }
+                                                ],
+                                                "binaryName" : "Foundation",
+                                                "address" : 6865440800
+                                              }
+                                            ],
+                                            "binaryName" : "Foundation",
+                                            "address" : 6865418140
+                                          }
+                                        ],
+                                        "binaryName" : "CoreFoundation",
+                                        "address" : 6885898348
+                                      }
+                                    ],
+                                    "binaryName" : "CoreFoundation",
+                                    "address" : 6885891616
+                                  }
+                                ],
+                                "binaryName" : "CoreFoundation",
+                                "address" : 6885897520
+                              }
+                            ],
+                            "binaryName" : "libsystem_kernel.dylib",
+                            "address" : 8254378240
+                          }
+                        ],
+                        "binaryName" : "libsystem_kernel.dylib",
+                        "address" : 8254378680
+                      }
+                    ],
+                    "binaryName" : "libsystem_kernel.dylib",
+                    "address" : 8254378908
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254364900
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                "offsetIntoBinaryTextSegment" : 2724,
+                "sampleCount" : 1,
+                "binaryName" : "libsystem_pthread.dylib",
+                "address" : 9218603684
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 3300,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                    "offsetIntoBinaryTextSegment" : 17308,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                        "offsetIntoBinaryTextSegment" : 17080,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                            "offsetIntoBinaryTextSegment" : 16640,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                "offsetIntoBinaryTextSegment" : 75056,
+                                "sampleCount" : 1,
+                                "subFrames" : [
+                                  {
+                                    "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                    "offsetIntoBinaryTextSegment" : 69152,
+                                    "sampleCount" : 1,
+                                    "subFrames" : [
+                                      {
+                                        "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                        "offsetIntoBinaryTextSegment" : 75884,
+                                        "sampleCount" : 1,
+                                        "subFrames" : [
+                                          {
+                                            "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                            "offsetIntoBinaryTextSegment" : 692244,
+                                            "sampleCount" : 1,
+                                            "subFrames" : [
+                                              {
+                                                "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                "offsetIntoBinaryTextSegment" : 689696,
+                                                "sampleCount" : 1,
+                                                "subFrames" : [
+                                                  {
+                                                    "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                    "offsetIntoBinaryTextSegment" : 688784,
+                                                    "sampleCount" : 1,
+                                                    "subFrames" : [
+                                                      {
+                                                        "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                                        "offsetIntoBinaryTextSegment" : 13124,
+                                                        "sampleCount" : 1,
+                                                        "subFrames" : [
+                                                          {
+                                                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                                            "offsetIntoBinaryTextSegment" : 2744,
+                                                            "sampleCount" : 1,
+                                                            "binaryName" : "libsystem_pthread.dylib",
+                                                            "address" : 9218603704
+                                                          }
+                                                        ],
+                                                        "binaryName" : "libsystem_pthread.dylib",
+                                                        "address" : 9218614084
+                                                      }
+                                                    ],
+                                                    "binaryName" : "Flutter",
+                                                    "address" : 4349969040
+                                                  }
+                                                ],
+                                                "binaryName" : "Flutter",
+                                                "address" : 4349969952
+                                              }
+                                            ],
+                                            "binaryName" : "Flutter",
+                                            "address" : 4349972500
+                                          }
+                                        ],
+                                        "binaryName" : "CoreFoundation",
+                                        "address" : 6885898348
+                                      }
+                                    ],
+                                    "binaryName" : "CoreFoundation",
+                                    "address" : 6885891616
+                                  }
+                                ],
+                                "binaryName" : "CoreFoundation",
+                                "address" : 6885897520
+                              }
+                            ],
+                            "binaryName" : "libsystem_kernel.dylib",
+                            "address" : 8254378240
+                          }
+                        ],
+                        "binaryName" : "libsystem_kernel.dylib",
+                        "address" : 8254378680
+                      }
+                    ],
+                    "binaryName" : "libsystem_kernel.dylib",
+                    "address" : 8254378908
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254364900
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 3300,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                    "offsetIntoBinaryTextSegment" : 17308,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                        "offsetIntoBinaryTextSegment" : 17080,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                            "offsetIntoBinaryTextSegment" : 16640,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                "offsetIntoBinaryTextSegment" : 75056,
+                                "sampleCount" : 1,
+                                "subFrames" : [
+                                  {
+                                    "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                    "offsetIntoBinaryTextSegment" : 69152,
+                                    "sampleCount" : 1,
+                                    "subFrames" : [
+                                      {
+                                        "binaryUUID" : "14DD9D56-7F37-3E2C-B716-D3B91CC0938B",
+                                        "offsetIntoBinaryTextSegment" : 75884,
+                                        "sampleCount" : 1,
+                                        "subFrames" : [
+                                          {
+                                            "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                            "offsetIntoBinaryTextSegment" : 692244,
+                                            "sampleCount" : 1,
+                                            "subFrames" : [
+                                              {
+                                                "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                "offsetIntoBinaryTextSegment" : 689696,
+                                                "sampleCount" : 1,
+                                                "subFrames" : [
+                                                  {
+                                                    "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                                    "offsetIntoBinaryTextSegment" : 688784,
+                                                    "sampleCount" : 1,
+                                                    "subFrames" : [
+                                                      {
+                                                        "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                                        "offsetIntoBinaryTextSegment" : 13124,
+                                                        "sampleCount" : 1,
+                                                        "subFrames" : [
+                                                          {
+                                                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                                            "offsetIntoBinaryTextSegment" : 2744,
+                                                            "sampleCount" : 1,
+                                                            "binaryName" : "libsystem_pthread.dylib",
+                                                            "address" : 9218603704
+                                                          }
+                                                        ],
+                                                        "binaryName" : "libsystem_pthread.dylib",
+                                                        "address" : 9218614084
+                                                      }
+                                                    ],
+                                                    "binaryName" : "Flutter",
+                                                    "address" : 4349969040
+                                                  }
+                                                ],
+                                                "binaryName" : "Flutter",
+                                                "address" : 4349969952
+                                              }
+                                            ],
+                                            "binaryName" : "Flutter",
+                                            "address" : 4349972500
+                                          }
+                                        ],
+                                        "binaryName" : "CoreFoundation",
+                                        "address" : 6885898348
+                                      }
+                                    ],
+                                    "binaryName" : "CoreFoundation",
+                                    "address" : 6885891616
+                                  }
+                                ],
+                                "binaryName" : "CoreFoundation",
+                                "address" : 6885897520
+                              }
+                            ],
+                            "binaryName" : "libsystem_kernel.dylib",
+                            "address" : 8254378240
+                          }
+                        ],
+                        "binaryName" : "libsystem_kernel.dylib",
+                        "address" : 8254378680
+                      }
+                    ],
+                    "binaryName" : "libsystem_kernel.dylib",
+                    "address" : 8254378908
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254364900
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 25656,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                    "offsetIntoBinaryTextSegment" : 7760,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                        "offsetIntoBinaryTextSegment" : 661548,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                            "offsetIntoBinaryTextSegment" : 13124,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                "offsetIntoBinaryTextSegment" : 2744,
+                                "sampleCount" : 1,
+                                "binaryName" : "libsystem_pthread.dylib",
+                                "address" : 9218603704
+                              }
+                            ],
+                            "binaryName" : "libsystem_pthread.dylib",
+                            "address" : 9218614084
+                          }
+                        ],
+                        "binaryName" : "Flutter",
+                        "address" : 4349941804
+                      }
+                    ],
+                    "binaryName" : "libsystem_pthread.dylib",
+                    "address" : 9218608720
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254387256
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 25656,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                    "offsetIntoBinaryTextSegment" : 7760,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                        "offsetIntoBinaryTextSegment" : 661548,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                            "offsetIntoBinaryTextSegment" : 13124,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                "offsetIntoBinaryTextSegment" : 2744,
+                                "sampleCount" : 1,
+                                "binaryName" : "libsystem_pthread.dylib",
+                                "address" : 9218603704
+                              }
+                            ],
+                            "binaryName" : "libsystem_pthread.dylib",
+                            "address" : 9218614084
+                          }
+                        ],
+                        "binaryName" : "Flutter",
+                        "address" : 4349941804
+                      }
+                    ],
+                    "binaryName" : "libsystem_pthread.dylib",
+                    "address" : 9218608720
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254387256
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 25656,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                    "offsetIntoBinaryTextSegment" : 7760,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                        "offsetIntoBinaryTextSegment" : 661548,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                            "offsetIntoBinaryTextSegment" : 13124,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                "offsetIntoBinaryTextSegment" : 2744,
+                                "sampleCount" : 1,
+                                "binaryName" : "libsystem_pthread.dylib",
+                                "address" : 9218603704
+                              }
+                            ],
+                            "binaryName" : "libsystem_pthread.dylib",
+                            "address" : 9218614084
+                          }
+                        ],
+                        "binaryName" : "Flutter",
+                        "address" : 4349941804
+                      }
+                    ],
+                    "binaryName" : "libsystem_pthread.dylib",
+                    "address" : 9218608720
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254387256
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 30568,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                    "offsetIntoBinaryTextSegment" : 5144060,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                        "offsetIntoBinaryTextSegment" : 5371612,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                            "offsetIntoBinaryTextSegment" : 13124,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                "offsetIntoBinaryTextSegment" : 2744,
+                                "sampleCount" : 1,
+                                "binaryName" : "libsystem_pthread.dylib",
+                                "address" : 9218603704
+                              }
+                            ],
+                            "binaryName" : "libsystem_pthread.dylib",
+                            "address" : 9218614084
+                          }
+                        ],
+                        "binaryName" : "Flutter",
+                        "address" : 4354651868
+                      }
+                    ],
+                    "binaryName" : "Flutter",
+                    "address" : 4354424316
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254392168
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "C784BD46-12B1-30BC-BE94-38F1BDEA7658",
+                "offsetIntoBinaryTextSegment" : 25656,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                    "offsetIntoBinaryTextSegment" : 7804,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                        "offsetIntoBinaryTextSegment" : 5691528,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                            "offsetIntoBinaryTextSegment" : 6455236,
+                            "sampleCount" : 1,
+                            "subFrames" : [
+                              {
+                                "binaryUUID" : "4C4C443D-5555-3144-A18A-DD06AD36C783",
+                                "offsetIntoBinaryTextSegment" : 6315468,
+                                "sampleCount" : 1,
+                                "subFrames" : [
+                                  {
+                                    "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                    "offsetIntoBinaryTextSegment" : 13124,
+                                    "sampleCount" : 1,
+                                    "subFrames" : [
+                                      {
+                                        "binaryUUID" : "AA68F73A-2E65-3FC5-8374-977A97B0BA84",
+                                        "offsetIntoBinaryTextSegment" : 2744,
+                                        "sampleCount" : 1,
+                                        "binaryName" : "libsystem_pthread.dylib",
+                                        "address" : 9218603704
+                                      }
+                                    ],
+                                    "binaryName" : "libsystem_pthread.dylib",
+                                    "address" : 9218614084
+                                  }
+                                ],
+                                "binaryName" : "Flutter",
+                                "address" : 4355595724
+                              }
+                            ],
+                            "binaryName" : "Flutter",
+                            "address" : 4355735492
+                          }
+                        ],
+                        "binaryName" : "Flutter",
+                        "address" : 4354971784
+                      }
+                    ],
+                    "binaryName" : "libsystem_pthread.dylib",
+                    "address" : 9218608764
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 8254387256
+              }
+            ]
+          }
+        ],
+        "callStackPerThread" : true
+      },
+      "diagnosticMetaData" : {
+        "platformArchitecture" : "arm64e",
+        "exceptionType" : 10,
+        "appBuildVersion" : "1",
+        "isTestFlightApp" : false,
+        "osVersion" : "iPhone OS 18.7.12 (22H390)",
+        "bundleIdentifier" : "design.codeux.exitreasons.exitReasonsExample",
+        "deviceType" : "iPhone11,8",
+        "exceptionCode" : 0,
+        "signal" : 6,
+        "regionFormat" : "AT",
+        "appVersion" : "1.0.0",
+        "pid" : 5766,
+        "lowPowerModeEnabled" : false
+      }
+    }
+  ]
+}
