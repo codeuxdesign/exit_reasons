@@ -1,6 +1,6 @@
 name: exit_reasons
 description: How an app's earlier runs ended (crashes, memory kills, hangs, updates). Experimental; Android only so far, from ApplicationExitInfo.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/codeuxdesign/exit_reasons/tree/main/packages/exit_reasons
 issue_tracker: https://github.com/codeuxdesign/exit_reasons/issues
 topics:
@@ -24,7 +24,7 @@ flutter:
         default_package: exit_reasons_darwin
 
 dependencies:
-  exit_reasons_android: ^0.1.0
+  exit_reasons_android: ^0.1.1
   exit_reasons_darwin: ^0.1.0
   exit_reasons_platform_interface: ^0.1.0
   flutter:

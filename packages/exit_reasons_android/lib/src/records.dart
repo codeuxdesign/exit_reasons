@@ -162,27 +162,78 @@ class RawExit {
 /// together, because neither alone is unique.
 String exitKey(int timestamp, int pid) => '$timestamp/$pid';
 
-/// The exits in [history] that are not [acknowledged].
+/// How far after a process's first exit record another record of the same pid
+/// still describes the same death, in milliseconds.
+///
+/// Android 17 records a Java crash twice for one pid, 13 to 21 ms apart, the
+/// second with an empty state summary (measured on a Galaxy S24 Ultra). Linux
+/// does not hand a pid out again within seconds, so ten seconds joins those
+/// records and never two processes.
+const sameDeathMs = 10 * 1000;
+
+/// One process's death: every record Android keeps of it, earliest first.
+class Death {
+  /// A death recorded by [records], earliest first; never empty.
+  Death(this.records) : assert(records.isNotEmpty);
+
+  /// Android's records of this death, earliest first.
+  final List<RawExit> records;
+
+  /// The first record, which names the cause and the death.
+  RawExit get lead => records.first;
+
+  /// The keys of every record, all acknowledged together.
+  Iterable<String> get keys => records.map((r) => r.key);
+}
+
+/// The deaths [history] records, newest first: records of one pid within
+/// [sameDeathMs] of that pid's first record are one death.
+List<Death> deaths(List<RawExit> history) {
+  final byTime = [...history]
+    ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+  final groups = <List<RawExit>>[];
+  final latest = <int, List<RawExit>>{};
+  for (final r in byTime) {
+    final group = latest[r.pid];
+    if (group != null && r.timestamp - group.first.timestamp <= sameDeathMs) {
+      group.add(r);
+    } else {
+      final started = [r];
+      groups.add(started);
+      latest[r.pid] = started;
+    }
+  }
+  return [for (final g in groups.reversed) Death(g)];
+}
+
+/// The deaths in [history] that are not [acknowledged], newest first.
 ///
 /// Acknowledgements are a set of exits rather than a watermark, because
 /// Android sorts its history by timestamp: an exit recorded after the wall
 /// clock was set back sorts below ones already acknowledged, and a watermark
-/// would never report it.
-List<RawExit> unacknowledged(List<RawExit> history, Set<String> acknowledged) =>
-    [
-      for (final e in history)
-        if (!acknowledged.contains(e.key)) e,
+/// would never report it. A death is acknowledged when any of its records is.
+List<Death> unacknowledged(List<RawExit> history, Set<String> acknowledged) => [
+      for (final d in deaths(history))
+        if (!d.keys.any(acknowledged.contains)) d,
     ];
 
-/// The [ExitRecord] for [raw], read on a device at API level [sdk].
+/// The [ExitRecord] for [death], read on a device at API level [sdk].
+///
+/// The cause, time and pid are the first record's. The build and phase come
+/// from the first record that carries a summary, because a record Android
+/// writes after the first can have lost it.
 ExitRecord toRecord(
-  RawExit raw, {
+  Death death, {
   required int sdk,
   required bool lowMemoryKillReported,
   ExitTrace? trace,
 }) {
+  final raw = death.lead;
   final reason = mapReason(raw.reason);
-  final state = StateSummary.decode(raw.summary);
+  final state = death.records
+      .map((r) => StateSummary.decode(r.summary))
+      .firstWhere((s) => s.build != null,
+          orElse: () => (build: null, phase: null));
   return ExitRecord(
     reason: reason,
     side: mapImportance(raw.importance),

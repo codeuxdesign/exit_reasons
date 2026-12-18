@@ -1,3 +1,10 @@
+## 0.1.1
+
+- Requires `exit_reasons_android` 0.1.1, which reports a Java or Kotlin crash
+  on Android 17 once rather than twice.
+- The README says what one process only means on Android, and that one death
+  is one record.
+
 ## 0.1.0
 
 - First release. On Android 11 (API 30) and later, `ExitReasons.pending()`

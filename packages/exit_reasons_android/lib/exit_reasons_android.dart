@@ -36,12 +36,12 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
   Future<List<ExitRecord>> pending() async {
     final h = await _history();
     return [
-      for (final raw in unacknowledged(h.history, h.acknowledged))
+      for (final death in unacknowledged(h.history, h.acknowledged))
         toRecord(
-          raw,
+          death,
           sdk: h.sdk,
           lowMemoryKillReported: h.lowMemoryKillReported,
-          trace: await _trace(raw, h.sdk),
+          trace: await _trace(death.lead, h.sdk),
         ),
     ];
   }
@@ -100,20 +100,27 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
     }
   }
 
-  /// Sends the keys of exactly [records]. The Kotlin side adds them to the
-  /// stored set on its one worker thread, so acknowledgements from two engines
-  /// cannot overwrite each other, and a [pending] called after this one reads
-  /// the set it left.
+  /// Sends the keys of exactly [records], each with every other record
+  /// Android keeps of the same death, read again from the history. The Kotlin
+  /// side adds them to the stored set on its one worker thread, so
+  /// acknowledgements from two engines cannot overwrite each other, and a
+  /// [pending] called once this one has completed reads the set it left.
   @override
   Future<void> acknowledge(Iterable<ExitRecord> records) async {
-    final keys = [
+    final leads = {
       for (final r in records)
         exitKey(r.timestamp.millisecondsSinceEpoch, _pid(r)),
-    ];
-    if (keys.isEmpty) {
+    };
+    if (leads.isEmpty) {
       return;
     }
-    await _channel.invokeMethod<void>('acknowledge', {'keys': keys});
+    final h = await _history();
+    final keys = {
+      ...leads,
+      for (final d in deaths(h.history))
+        if (leads.contains(d.lead.key)) ...d.keys,
+    };
+    await _channel.invokeMethod<void>('acknowledge', {'keys': keys.toList()});
   }
 
   static int _pid(ExitRecord r) =>

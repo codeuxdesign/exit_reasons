@@ -1,3 +1,13 @@
+## 0.1.1
+
+- A death Android records more than once is reported once. On Android 17 a
+  Java or Kotlin crash leaves two records of the same pid milliseconds apart,
+  so 0.1.0 reported every such crash twice. Records of one pid within ten
+  seconds are now one record, with the first record's time and cause and the
+  build and phase of whichever kept them, and acknowledging it acknowledges
+  them all.
+- An empty exit history no longer clears the acknowledged set.
+
 ## 0.1.0
 
 - First release. Reads `ActivityManager.getHistoricalProcessExitReasons` on

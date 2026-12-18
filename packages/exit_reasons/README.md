@@ -92,6 +92,12 @@ ended (`2.4.0+512`), which after an update is not the one reading it.
 - **User and update are one reason before Android 14.** Up to API 33 Android
   reports an update as `REASON_USER_REQUESTED`, so there `user` may be an
   update, and `userIncludesUpdate` is true.
+- **One death, one record.** Android can record one death more than once: on
+  Android 17 a Java or Kotlin crash leaves two records of the same pid
+  milliseconds apart, the second without a state summary. Records of one pid
+  within ten seconds are reported as one, with the first record's time and
+  cause and the build and phase of whichever kept them, and acknowledging it
+  acknowledges them all.
 - **Every process of the app.** An app with a service in its own process
   (`:remote`) gets that process's exits too; `processName` tells them apart.
 - **The first launch with the plugin** reports what Android still holds from

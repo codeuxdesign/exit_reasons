@@ -1,6 +1,6 @@
 name: exit_reasons_android
 description: The Android implementation of exit_reasons, which reports how an app's earlier runs ended from ApplicationExitInfo.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/codeuxdesign/exit_reasons/tree/main/packages/exit_reasons_android
 issue_tracker: https://github.com/codeuxdesign/exit_reasons/issues
 topics:

@@ -57,8 +57,8 @@ void main() {
     test('before API 34 user and update are one reason', () {
       final raw =
           RawExit(timestamp: 1, pid: 2, reason: AndroidReason.userRequested);
-      final on33 = toRecord(raw, sdk: 33, lowMemoryKillReported: true);
-      final on34 = toRecord(raw, sdk: 34, lowMemoryKillReported: true);
+      final on33 = toRecord(Death([raw]), sdk: 33, lowMemoryKillReported: true);
+      final on34 = toRecord(Death([raw]), sdk: 34, lowMemoryKillReported: true);
       expect(on33.reason, ExitReason.user);
       expect(on33.userIncludesUpdate, isTrue);
       expect(on34.reason, ExitReason.user);
@@ -73,7 +73,8 @@ void main() {
         reason: AndroidReason.signaled,
         status: 9,
       );
-      final record = toRecord(raw, sdk: 31, lowMemoryKillReported: false);
+      final record =
+          toRecord(Death([raw]), sdk: 31, lowMemoryKillReported: false);
       expect(record.reason, ExitReason.signaled);
       expect(record.signal, 9);
       expect(record.lowMemoryKillReported, isFalse);
@@ -87,7 +88,9 @@ void main() {
         status: 9,
       );
       expect(
-          toRecord(raw, sdk: 31, lowMemoryKillReported: true).signal, isNull);
+        toRecord(Death([raw]), sdk: 31, lowMemoryKillReported: true).signal,
+        isNull,
+      );
     });
 
     test('carries the raw values, the time in UTC, the build and the phase',
@@ -102,7 +105,8 @@ void main() {
         description: 'too much memory',
         summary: _bytes(StateSummary.encode('2.4.0+512', 'export')),
       );
-      final record = toRecord(raw, sdk: 37, lowMemoryKillReported: true);
+      final record =
+          toRecord(Death([raw]), sdk: 37, lowMemoryKillReported: true);
       expect(record.reason, ExitReason.memory);
       expect(record.side, ExitSide.foreground);
       expect(record.timestamp.isUtc, isTrue);
@@ -164,12 +168,12 @@ void main() {
     });
 
     test('with nothing acknowledged every exit is pending', () {
-      expect(unacknowledged(history, {}), history);
+      expect(pids(unacknowledged(history, {})), [30, 20, 10]);
     });
 
     test('only the acknowledged exits are left out, whatever their order', () {
-      expect(unacknowledged(history, {'300/30'}).map((e) => e.pid), [20, 10]);
-      expect(unacknowledged(history, {'200/20'}).map((e) => e.pid), [30, 10]);
+      expect(pids(unacknowledged(history, {'300/30'})), [20, 10]);
+      expect(pids(unacknowledged(history, {'200/20'})), [30, 10]);
       expect(unacknowledged(history, all), isEmpty);
     });
 
@@ -178,17 +182,92 @@ void main() {
       // below exits already acknowledged.
       final moved = [...history, RawExit(timestamp: 150, pid: 40, reason: 4)]
         ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      expect(
-        unacknowledged(moved, all).map((e) => e.pid),
-        [40],
-      );
+      expect(pids(unacknowledged(moved, all)), [40]);
     });
 
     test('the same time with another pid is another exit', () {
       final twin = [RawExit(timestamp: 300, pid: 31, reason: 4), ...history];
-      expect(unacknowledged(twin, all).map((e) => e.pid), [31]);
+      expect(pids(unacknowledged(twin, all)), [31]);
+    });
+  });
+
+  group('deaths', () {
+    // What a Galaxy S24 Ultra on Android 17 records for one Kotlin crash,
+    // newest first: the same pid twice, 21 ms apart, the later one with an
+    // empty state summary.
+    final crashedTwice = [
+      RawExit(timestamp: 1797609853835, pid: 12784, reason: 4),
+      RawExit(
+        timestamp: 1797609853814,
+        pid: 12784,
+        reason: 4,
+        importance: 100,
+        description: 'crash',
+        summary: _bytes(StateSummary.encode('1.0.0+1', 'export')),
+      ),
+      RawExit(timestamp: 1797609831154, pid: 11979, reason: 1, status: 3),
+    ];
+
+    test('two records of one pid moments apart are one death', () {
+      final d = deaths(crashedTwice);
+      expect(d.map((e) => e.lead.timestamp), [1797609853814, 1797609831154]);
+      expect(d.first.keys, ['1797609853814/12784', '1797609853835/12784']);
+    });
+
+    test('the record is the first one, with its build and phase', () {
+      final record = toRecord(
+        deaths(crashedTwice).first,
+        sdk: 37,
+        lowMemoryKillReported: true,
+      );
+      expect(record.timestamp.millisecondsSinceEpoch, 1797609853814);
+      expect(record.reason, ExitReason.crash);
+      expect(record.count, 1);
+      expect(record.build, '1.0.0+1');
+      expect(record.phase, 'export');
+    });
+
+    test('a summary only a later record kept still reaches the record', () {
+      final d = Death([
+        RawExit(timestamp: 1, pid: 2, reason: 4),
+        RawExit(
+          timestamp: 9,
+          pid: 2,
+          reason: 4,
+          summary: _bytes(StateSummary.encode('2.0+7', null)),
+        ),
+      ]);
+      final record = toRecord(d, sdk: 37, lowMemoryKillReported: true);
+      expect(record.timestamp.millisecondsSinceEpoch, 1);
+      expect(record.build, '2.0+7');
+    });
+
+    test('acknowledging either record acknowledges the death', () {
+      expect(pids(unacknowledged(crashedTwice, {'1797609853835/12784'})), [
+        11979,
+      ]);
+      expect(pids(unacknowledged(crashedTwice, {'1797609853814/12784'})), [
+        11979,
+      ]);
+    });
+
+    test('the same pid past the window is another process', () {
+      final reused = [
+        RawExit(timestamp: 1 + sameDeathMs + 1, pid: 7, reason: 4),
+        RawExit(timestamp: 1 + sameDeathMs, pid: 7, reason: 4),
+        RawExit(timestamp: 1, pid: 7, reason: 4),
+      ];
+      expect(
+        deaths(reused).map((d) => d.records.map((r) => r.timestamp).toList()),
+        [
+          [1 + sameDeathMs + 1],
+          [1, 1 + sameDeathMs],
+        ],
+      );
     });
   });
 }
 
 Uint8List _bytes(String s) => Uint8List.fromList(utf8.encode(s));
+
+List<int> pids(List<Death> deaths) => [for (final d in deaths) d.lead.pid];

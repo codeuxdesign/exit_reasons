@@ -175,6 +175,31 @@ void main() {
     expect(await ExitReasonsAndroid().pending(), isEmpty, reason: 'next run');
   });
 
+  test('a crash Android records twice is one record, acknowledged whole',
+      () async {
+    // Android 17 on a Galaxy S24 Ultra, for one Kotlin crash.
+    history['records'] = [
+      exit(1797609853835, 12784, AndroidReason.crash, importance: 100),
+      exit(
+        1797609853814,
+        12784,
+        AndroidReason.crash,
+        importance: 100,
+        summary: StateSummary.encode('1.0.0+1', 'export'),
+      ),
+    ];
+    final android = ExitReasonsAndroid();
+    final records = await android.pending();
+    expect(records, hasLength(1));
+    expect(records.single.phase, 'export');
+    await android.acknowledge(records);
+    expect(
+      (calls.last.arguments as Map<Object?, Object?>)['keys'],
+      ['1797609853814/12784', '1797609853835/12784'],
+    );
+    expect(await ExitReasonsAndroid().pending(), isEmpty);
+  });
+
   test('acknowledging one record leaves every other one pending', () async {
     history['records'] = [
       exit(300, 30, AndroidReason.crash),
