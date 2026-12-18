@@ -36,13 +36,14 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
   Future<List<ExitRecord>> pending() async {
     final h = await _history();
     return [
-      for (final death in unacknowledged(h.history, h.acknowledged))
+      for (final death in unacknowledged(h.history, h.acknowledged)) ...[
         toRecord(
           death,
           sdk: h.sdk,
           lowMemoryKillReported: h.lowMemoryKillReported,
           trace: await _trace(death.lead, h.sdk),
         ),
+      ],
     ];
   }
 
@@ -61,12 +62,14 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
       lowMemoryKillReported:
           h?['lowMemoryKillReportSupported'] as bool? ?? false,
       history: [
-        for (final m in (h?['records'] as List<Object?>? ?? const []))
+        for (final m in (h?['records'] as List<Object?>? ?? const [])) ...[
           RawExit.fromMap(m! as Map<Object?, Object?>),
+        ],
       ],
       acknowledged: {
-        for (final k in (h?['acknowledged'] as List<Object?>? ?? const []))
+        for (final k in (h?['acknowledged'] as List<Object?>? ?? const [])) ...[
           k! as String,
+        ],
       },
     );
   }
@@ -111,8 +114,9 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
   @override
   Future<void> acknowledge(Iterable<ExitRecord> records) async {
     final leads = [
-      for (final r in records)
+      for (final r in records) ...[
         (timestamp: r.timestamp.millisecondsSinceEpoch, pid: _pid(r)),
+      ],
     ];
     if (leads.isEmpty) {
       return;
@@ -124,8 +128,9 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
         // Matched by time from the lead rather than by regrouping the new
         // history, so a lead that has aged out of Android's buffer since
         // [pending] still takes the records after it along.
-        for (final r in h.history)
-          if (sameDeath(lead.timestamp, lead.pid, r)) r.key,
+        for (final r in h.history) ...[
+          if (sameDeath(lead.timestamp, lead.pid, r)) ...[r.key],
+        ],
       ],
     };
     await _channel.invokeMethod<void>('acknowledge', {'keys': keys.toList()});

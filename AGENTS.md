@@ -14,7 +14,8 @@ A federated Flutter plugin, one pub workspace: `exit_reasons` (what apps depend 
   at once, with a CHANGELOG line.
 - **Always brace a control body**, even a one-line `if`. `always_put_control_body_on_new_line`
   with `curly_braces_in_flow_control_structures` enforces it; `dart format` alone would collapse
-  an unbraced one back onto one line.
+  an unbraced one back onto one line. A collection-`if` or `-for` takes a spread block,
+  `if (x) ...[y]`, which no lint checks.
 - **Interpret in Dart, read in Kotlin/Swift.** Native code only reads and stores; mapping and
   parsing live in Dart, where they are tested.
 - Every public member has a doc comment. American English everywhere.

@@ -118,12 +118,12 @@ List<int> _stringField(int field, String s) =>
 
 List<int> _fixed64Field(int field, int v) => [
   ..._varint((field << 3) | 1),
-  for (var i = 0; i < 8; i++) (v >> (8 * i)) & 0xff,
+  for (var i = 0; i < 8; i++) ...[(v >> (8 * i)) & 0xff],
 ];
 
 List<int> _fixed32Field(int field, int v) => [
   ..._varint((field << 3) | 5),
-  for (var i = 0; i < 4; i++) (v >> (8 * i)) & 0xff,
+  for (var i = 0; i < 4; i++) ...[(v >> (8 * i)) & 0xff],
 ];
 
 List<int> _frame(
@@ -136,10 +136,10 @@ List<int> _frame(
   _varintField(1, relPc),
   _varintField(2, relPc + 0x7000000000), // pc
   _varintField(3, 0x7ff0000000), // sp
-  if (function != null) _stringField(4, function),
+  if (function != null) ...[_stringField(4, function)],
   _varintField(5, offset),
-  if (file != null) _stringField(6, file),
-  if (buildId != null) _stringField(8, buildId),
+  if (file != null) ...[_stringField(6, file)],
+  if (buildId != null) ...[_stringField(8, buildId)],
 ]);
 
 List<int> _threadEntry(int id, String name, List<List<int>> frames) =>
@@ -151,7 +151,7 @@ List<int> _threadEntry(int id, String name, List<List<int>> frames) =>
           _varintField(1, id),
           _stringField(2, name),
           _bytesField(3, _message([_stringField(1, 'x0'), _varintField(2, 7)])),
-          for (final f in frames) _bytesField(4, f),
+          for (final f in frames) ...[_bytesField(4, f)],
           _bytesField(5, _message([_stringField(1, 'x0')])), // memory_dump
         ]),
       ),

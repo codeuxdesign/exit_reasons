@@ -283,4 +283,6 @@ void main() {
 
 Uint8List _bytes(String s) => Uint8List.fromList(utf8.encode(s));
 
-List<int> pids(List<Death> deaths) => [for (final d in deaths) d.lead.pid];
+List<int> pids(List<Death> deaths) => [
+  for (final d in deaths) ...[d.lead.pid],
+];

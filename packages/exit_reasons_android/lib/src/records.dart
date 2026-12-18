@@ -212,7 +212,9 @@ List<Death> deaths(List<RawExit> history) {
       latest[r.pid] = started;
     }
   }
-  return [for (final g in groups.reversed) Death(g)];
+  return [
+    for (final g in groups.reversed) ...[Death(g)],
+  ];
 }
 
 /// The deaths in [history] that are not [acknowledged], newest first.
@@ -222,8 +224,9 @@ List<Death> deaths(List<RawExit> history) {
 /// clock was set back sorts below ones already acknowledged, and a watermark
 /// would never report it. A death is acknowledged when any of its records is.
 List<Death> unacknowledged(List<RawExit> history, Set<String> acknowledged) => [
-  for (final d in deaths(history))
-    if (!d.keys.any(acknowledged.contains)) d,
+  for (final d in deaths(history)) ...[
+    if (!d.keys.any(acknowledged.contains)) ...[d],
+  ],
 ];
 
 /// The [ExitRecord] for [death], read on a device at API level [sdk].

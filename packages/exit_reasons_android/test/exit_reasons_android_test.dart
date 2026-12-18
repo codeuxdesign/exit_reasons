@@ -63,8 +63,9 @@ void main() {
               final held = {
                 for (final r
                     in (history['records']! as List<Object?>)
-                        .cast<Map<String, Object?>>())
+                        .cast<Map<String, Object?>>()) ...[
                   '${r['timestamp']}/${r['pid']}',
+                ],
               };
               history['acknowledged'] = {
                 ...history['acknowledged']! as List<Object?>,

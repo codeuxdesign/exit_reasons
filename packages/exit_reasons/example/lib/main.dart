@@ -83,17 +83,19 @@ class _ExitsPageState extends State<ExitsPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (!Platform.isAndroid)
+          if (!Platform.isAndroid) ...[
             const Text(
               'Only Android reports anything so far. On this platform the '
               'list is always empty.',
             ),
-          if (exits == null)
-            const Center(child: CircularProgressIndicator())
-          else if (exits.isEmpty)
-            const Text('No unacknowledged exits.')
-          else
-            for (final exit in exits) _ExitTile(exit),
+          ],
+          if (exits == null) ...[
+            const Center(child: CircularProgressIndicator()),
+          ] else if (exits.isEmpty) ...[
+            const Text('No unacknowledged exits.'),
+          ] else ...[
+            for (final exit in exits) ...[_ExitTile(exit)],
+          ],
           const Divider(height: 32),
           FilledButton(
             onPressed: exits == null || exits.isEmpty ? null : _acknowledge,
@@ -104,11 +106,12 @@ class _ExitsPageState extends State<ExitsPage> {
           Wrap(
             spacing: 8,
             children: [
-              for (final phase in ['export', 'import', null])
+              for (final phase in ['export', 'import', null]) ...[
                 OutlinedButton(
                   onPressed: () => _setPhase(phase),
                   child: Text(phase ?? 'clear'),
                 ),
+              ],
             ],
           ),
           if (Platform.isAndroid) ...[
@@ -155,11 +158,12 @@ class _ExitTile extends StatelessWidget {
       'build ${exit.build ?? '?'} · phase ${exit.phase ?? 'none'}',
       'raw ${exit.rawReason}/${exit.rawStatus}/${exit.rawImportance}'
           '${exit.signal == null ? '' : ' · signal ${exit.signal}'}',
-      if (exit.description != null) exit.description!,
-      if (trace != null)
+      if (exit.description != null) ...[exit.description!],
+      if (trace != null) ...[
         '${trace.signalName ?? trace.threadName ?? ''}: '
             '${trace.frames.length} frames\n'
             '${trace.frames.take(5).join('\n')}',
+      ],
     ];
     return ListTile(
       title: Text(exit.reason.wireName),
