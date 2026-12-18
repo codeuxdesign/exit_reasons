@@ -18,7 +18,7 @@ macOS 12 and later. Earlier releases build and return an empty list.
   `SuspendedWithLockedFile` is `locked-file` and
   `BackgroundTaskAssertionTimeout` is `background-time`. A key MetricKit adds
   later is `other`. `description` names the keys a record counts. MetricKit
-  delivers these about once a day, and on macOS only from macOS 26. A
+  delivers these about once a day, on iOS and macOS alike. A
   record is acknowledged under MetricKit's own key names, so a later version
   that maps a key differently does not report it again.
 - **Crash diagnostics** (`MXCrashDiagnostic`): one record each, with the
@@ -53,8 +53,7 @@ region description.
 **A diagnostic record has `count` 0.** It is the detail of an exit, not one more
 exit: a crash it describes is also in that day's exit counts, and a hang it
 describes may have passed without ending the app. Summing `count` over every
-record counts each exit once. On macOS before 26 there are no daily counts, so
-only the diagnostics arrive, and they count nothing.
+record counts each exit once.
 
 MetricKit says neither which side a diagnostic's app was on nor what phase it
 was in: diagnostic records are `foreground`, and every record's `phase` is

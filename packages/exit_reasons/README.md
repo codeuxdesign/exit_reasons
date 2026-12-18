@@ -11,7 +11,7 @@ network access.
 |---|---|
 | Android 11 (API 30) and later | Reports each exit, from `ApplicationExitInfo` |
 | Android 10 and earlier | Empty list: the API does not exist there |
-| iOS 14 and later, macOS 12 and later | Reports MetricKit's daily exit counts (on macOS from 26) and its crash and hang diagnostics; see [Apple details](#apple-details) |
+| iOS 14 and later, macOS 12 and later | Reports MetricKit's daily exit counts and its crash and hang diagnostics; see [Apple details](#apple-details) |
 | Earlier iOS and macOS | Empty list |
 | Web, Windows, Linux | Empty list |
 
@@ -128,7 +128,7 @@ which after an update is not the one reading it.
 ## Apple details
 
 - **Daily exit counts.** MetricKit's `MXAppExitMetric` arrives about once a
-  day, on macOS only from macOS 26, as one record per reason and side with
+  day, on iOS and macOS alike, as one record per reason and side with
   the day's total in `count` and the end of the day as `timestamp`. Normal
   exits are `normal`, memory limit `memory`, memory pressure
   `memory-pressure`, CPU limit `cpu`, bad access `bad-access`, illegal
@@ -140,8 +140,7 @@ which after an update is not the one reading it.
   one record with `count` 0 and a `trace`, which has no frames when
   MetricKit named no thread but always has one: the exit a crash diagnostic
   describes is already in the day's counts, and a hang may have passed
-  without ending the app. On macOS before 26 only diagnostics arrive, so
-  nothing is counted there.
+  without ending the app.
 - **Diagnostic reasons.** `EXC_BAD_ACCESS` is `bad-access`,
   `EXC_BAD_INSTRUCTION` is `illegal-instruction`, every other crash is
   `crash-native`, and a hang diagnostic is `hang`. `trace.signalName` is the
