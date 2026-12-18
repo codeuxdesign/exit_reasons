@@ -1,0 +1,29 @@
+{
+  "timeStampEnd" : "2025-12-18 23:59:00",
+  "applicationExitMetrics" : {
+    "backgroundExitData" : {
+      "cumulativeBackgroundTaskAssertionTimeoutExitCount" : 1,
+      "cumulativeCPUResourceLimitExitCount" : 4,
+      "cumulativeMemoryPressureExitCount" : 5,
+      "cumulativeSuspendedWithLockedFileExitCount" : 1
+    },
+    "foregroundExitData" : {
+      "cumulativeAppWatchdogExitCount" : 2,
+      "cumulativeNormalAppExitCount" : 3,
+      "cumulativeBadAccessExitCount" : 1
+    }
+  },
+  "appVersion" : "2.4.0",
+  "timeStampBegin" : "2025-12-18 00:00:00",
+  "metaData" : {
+    "appBuildVersion" : "512",
+    "pid" : 4242,
+    "regionFormat" : "AT",
+    "isTestFlightApp" : false,
+    "osVersion" : "iPhone OS 26.2 (23C55)",
+    "deviceType" : "iPhone11,8",
+    "bundleIdentifier" : "design.codeux.example",
+    "platformArchitecture" : "arm64e",
+    "lowPowerModeEnabled" : false
+  }
+}

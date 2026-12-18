@@ -1,3 +1,12 @@
+## 0.2.0
+
+- Reports exits on iOS 14 and later and macOS 12 and later, from MetricKit,
+  with `exit_reasons_darwin` 0.2.0: the daily exit counts as one record per
+  reason and side, and each crash and hang diagnostic as a record with
+  `count` 0 and the attributed thread's frames. `setPhase` stores nothing
+  there.
+- The README has an Apple section.
+
 ## 0.1.1
 
 - Requires `exit_reasons_android` 0.1.1, which reports a Java or Kotlin crash

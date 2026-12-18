@@ -1,10 +1,11 @@
 /// How an app's earlier runs ended: crashes, memory kills, hangs, the person
 /// swiping the app away, updates.
 ///
-/// **Experimental, and Android only so far.** On Android 11 (API 30) and
-/// later the records come from `ApplicationExitInfo`. iOS and macOS return an
-/// empty list until the MetricKit implementation exists, and so does every
-/// other platform and every Android release before 11.
+/// **Experimental.** On Android 11 (API 30) and later the records come from
+/// `ApplicationExitInfo`, one per exit. On iOS 14 and later and macOS 12 and
+/// later they come from MetricKit: daily exit counts, and crash and hang
+/// diagnostics that count 0. Every other platform, and earlier releases,
+/// return an empty list.
 ///
 /// ```dart
 /// final exits = await ExitReasons.pending();
@@ -40,6 +41,10 @@ abstract final class ExitReasons {
   /// Pass the whole list from [pending] once everything made of it is
   /// stored, or one record at a time as each is: only the records named are
   /// acknowledged, in any order, and an acknowledgement is never taken back.
+  ///
+  /// Pass the objects [pending] returned. On iOS and macOS a record is known
+  /// by the object itself, and a copy, such as one sent through another
+  /// isolate, throws an [ArgumentError].
   static Future<void> acknowledge(Iterable<ExitRecord> records) =>
       ExitReasonsPlatform.instance.acknowledge(records);
 

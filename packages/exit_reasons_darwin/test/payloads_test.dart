@@ -1,0 +1,319 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:exit_reasons_darwin/src/payloads.dart';
+import 'package:exit_reasons_platform_interface/exit_reasons_platform_interface.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The fixtures were written by MetricKit's own `jsonRepresentation()`; the
+/// Swift files beside them say how.
+String fixture(String name) => File('test/fixtures/$name').readAsStringSync();
+
+final end = DateTime.utc(2025, 12, 18, 23, 59);
+
+StoredPayload payload(PayloadKind kind, String json) => StoredPayload(
+  id: 'p',
+  kind: kind,
+  begin: end.subtract(const Duration(days: 1)),
+  end: end,
+  json: json,
+);
+
+/// [fixture] decoded, changed by [edit], and encoded again.
+String edited(String name, void Function(Map<String, Object?> json) edit) {
+  final json = jsonDecode(fixture(name)) as Map<String, Object?>;
+  edit(json);
+  return jsonEncode(json);
+}
+
+void main() {
+  group('exit counts', () {
+    test('one record per reason and side with a count, from the fixture', () {
+      final records = recordsOf(
+        payload(PayloadKind.metric, fixture('metric_payload.json')),
+      );
+      expect(
+        [
+          for (final r in records) ...[
+            '${r.record.side.name} ${r.record.reason.wireName} '
+                '${r.record.count} ${r.keys.join(',')}',
+          ],
+        ],
+        [
+          'foreground normal 3 '
+              'exit/foreground/cumulativeNormalAppExitCount',
+          'foreground hang 2 '
+              'exit/foreground/cumulativeAppWatchdogExitCount',
+          'foreground bad-access 1 '
+              'exit/foreground/cumulativeBadAccessExitCount',
+          'background memory-pressure 5 '
+              'exit/background/cumulativeMemoryPressureExitCount',
+          'background cpu 4 '
+              'exit/background/cumulativeCPUResourceLimitExitCount',
+          'background background-time 1 '
+              'exit/background/cumulativeBackgroundTaskAssertionTimeoutExitCount',
+          'background locked-file 1 '
+              'exit/background/cumulativeSuspendedWithLockedFileExitCount',
+        ],
+      );
+      final first = records.first.record;
+      expect(first.side, ExitSide.foreground);
+      expect(first.timestamp, end);
+      expect(first.build, '2.4.0+512');
+      expect(first.description, 'cumulativeNormalAppExitCount');
+      expect(first.trace, isNull);
+      expect(first.pid, isNull);
+      expect(records[3].record.side, ExitSide.background);
+    });
+
+    test('every key MetricKit documents maps to its own reason', () {
+      expect(exitCountReasons.values.toSet(), hasLength(10));
+      expect(exitCountReasons.values, isNot(contains(ExitReason.other)));
+    });
+
+    test('keys it does not know are summed into one other record', () {
+      final json = edited('metric_payload.json', (j) {
+        final exits = j['applicationExitMetrics']! as Map<String, Object?>;
+        final fg = exits['foregroundExitData']! as Map<String, Object?>;
+        fg['cumulativeSomethingNewExitCount'] = 2;
+        fg['cumulativeSomethingElseExitCount'] = 3;
+        fg['cumulativeZeroExitCount'] = 0;
+      });
+      final other = recordsOf(
+        payload(PayloadKind.metric, json),
+      ).where((r) => r.record.reason == ExitReason.other).single;
+      expect(other.keys, [
+        'exit/foreground/cumulativeSomethingElseExitCount',
+        'exit/foreground/cumulativeSomethingNewExitCount',
+      ]);
+      expect(other.record.count, 5);
+      expect(
+        other.record.description,
+        'cumulativeSomethingElseExitCount, cumulativeSomethingNewExitCount',
+      );
+    });
+
+    test('a day that ran more than one version has no build', () {
+      final json = edited('metric_payload.json', (j) {
+        j['multipleAppVersions'] = '1';
+      });
+      final records = recordsOf(payload(PayloadKind.metric, json));
+      expect(records.map((r) => r.record.build), everyElement(isNull));
+    });
+
+    test('a payload without exit metrics has no records', () {
+      final json = edited('metric_payload.json', (j) {
+        j.remove('applicationExitMetrics');
+      });
+      expect(recordsOf(payload(PayloadKind.metric, json)), isEmpty);
+    });
+
+    test('reads the same payload the same way every time', () {
+      final p = payload(PayloadKind.metric, fixture('metric_payload.json'));
+      expect(
+        recordsOf(p).expand((r) => r.keys),
+        orderedEquals(recordsOf(p).expand((r) => r.keys)),
+      );
+    });
+  });
+
+  group('diagnostics', () {
+    late List<KeyedRecord> records;
+
+    setUp(() {
+      records = recordsOf(
+        payload(PayloadKind.diagnostic, fixture('diagnostic_payload.json')),
+      );
+    });
+
+    test('one record per crash and per hang, counting 0', () {
+      expect(records.map((r) => r.keys), [
+        ['crash/0'],
+        ['hang/0'],
+      ]);
+      expect(records.map((r) => r.record.count), [0, 0]);
+    });
+
+    test('a crash carries its reason, signal, pid, build and trace', () {
+      final crash = records.first.record;
+      expect(crash.reason, ExitReason.badAccess);
+      expect(crash.side, ExitSide.foreground);
+      expect(crash.timestamp, end);
+      expect(crash.pid, 4242);
+      expect(crash.build, '2.4.0+512');
+      expect(crash.rawReason, 1);
+      expect(crash.rawStatus, 11);
+      expect(
+        crash.description,
+        'Namespace SIGNAL, Code 11 Segmentation fault: 11',
+      );
+      final trace = crash.trace!;
+      expect(trace.signalName, 'SIGSEGV');
+      expect(trace.frames.map((f) => f.toString()), [
+        'pc 0000000000000cd4  libsystem_kernel.dylib '
+            '(BuildId: A11BF433-17AB-3F01-88BC-54C467CE6287)',
+        'pc 0000000000100000  App '
+            '(BuildId: 9E1F23A4-0B5C-36D7-8E9F-A0B1C2D3E4F5)',
+        'pc 0000000000229b78  Runner '
+            '(BuildId: 4C4C4417-5555-3144-A1B2-C3D4E5F60718)',
+        'pc 0000000000004c1c  dyld '
+            '(BuildId: 0BA28CE2-8718-3CB3-BEF4-6DD44464EBE2)',
+      ]);
+      expect(trace.frames.first.moduleName, 'libsystem_kernel.dylib');
+    });
+
+    test('only the attributed thread is read', () {
+      final frames = records.first.record.trace!.frames;
+      expect(frames.map((f) => f.relativePc), isNot(contains(4000)));
+    });
+
+    test('a hang carries its duration and main-thread frames', () {
+      final hang = records.last.record;
+      expect(hang.reason, ExitReason.hang);
+      expect(hang.side, ExitSide.foreground);
+      expect(hang.description, '2.5 sec');
+      expect(hang.trace!.signalName, isNull);
+      expect(hang.trace!.frames.map((f) => f.moduleName), [
+        'libsystem_kernel.dylib',
+        'Runner',
+        'dyld',
+      ]);
+    });
+
+    test('an abort is crash-native, named by its signal', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        final meta = _crashMeta(j);
+        meta['exceptionType'] = 10;
+        meta['signal'] = 6;
+      });
+      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+      expect(crash.record.reason, ExitReason.crashNative);
+      expect(crash.record.trace!.signalName, 'SIGABRT');
+    });
+
+    test('without a signal the exception type names it', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        final meta = _crashMeta(j);
+        meta['exceptionType'] = 2;
+        meta.remove('signal');
+      });
+      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+      expect(crash.record.reason, ExitReason.illegalInstruction);
+      expect(crash.record.trace!.signalName, 'EXC_BAD_INSTRUCTION');
+      expect(crash.record.rawStatus, isNull);
+    });
+
+    test('without an attributed thread there is no trace', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        for (final t in _crashStacks(j)) {
+          (t! as Map<String, Object?>)['threadAttributed'] = false;
+        }
+      });
+      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+      expect(crash.record.trace, isNull);
+      expect(crash.record.reason, ExitReason.badAccess);
+    });
+
+    test('an attributed thread without frames has no trace', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        (_crashStacks(j).first!
+                as Map<String, Object?>)['callStackRootFrames'] =
+            <Object?>[];
+      });
+      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+      expect(crash.record.trace, isNull);
+    });
+
+    test('a tree aggregated across threads is not read as a backtrace', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        _crashTree(j)['callStackPerThread'] = false;
+      });
+      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+      expect(crash.record.trace, isNull);
+    });
+
+    test('a runaway stack is cut at maxFrames', () {
+      Map<String, Object?> chain(int depth) {
+        Map<String, Object?> f = {'binaryName': 'Runner', 'binaryUUID': 'U'};
+        for (var i = 0; i < depth; i++) {
+          f = {
+            'binaryName': 'Runner',
+            'binaryUUID': 'U',
+            'offsetIntoBinaryTextSegment': i,
+            'subFrames': [f],
+          };
+        }
+        return f;
+      }
+
+      final frames = crashingThread({
+        'callStackPerThread': true,
+        'callStacks': [
+          {
+            'threadAttributed': true,
+            'callStackRootFrames': [chain(2000)],
+          },
+        ],
+      })!;
+      expect(frames, hasLength(maxFrames));
+    });
+
+    test('no build without both the version and the build number', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        _crashMeta(j).remove('appVersion');
+      });
+      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+      expect(crash.record.build, isNull);
+    });
+  });
+
+  group('malformed payloads', () {
+    test('JSON that is not JSON', () {
+      expect(
+        () => recordsOf(payload(PayloadKind.diagnostic, '{')),
+        throwsFormatException,
+      );
+    });
+
+    test('JSON that is not an object', () {
+      expect(
+        () => recordsOf(payload(PayloadKind.metric, '[]')),
+        throwsFormatException,
+      );
+    });
+
+    test('a count that is not a number', () {
+      final json = edited('metric_payload.json', (j) {
+        final exits = j['applicationExitMetrics']! as Map<String, Object?>;
+        (exits['foregroundExitData']!
+                as Map<String, Object?>)['cumulativeBadAccessExitCount'] =
+            'one';
+      });
+      expect(
+        () => recordsOf(payload(PayloadKind.metric, json)),
+        throwsFormatException,
+      );
+    });
+
+    test('a diagnostic list that is not a list', () {
+      expect(
+        () => recordsOf(
+          payload(PayloadKind.diagnostic, '{"crashDiagnostics": {}}'),
+        ),
+        throwsFormatException,
+      );
+    });
+  });
+}
+
+Map<String, Object?> _crash(Map<String, Object?> j) =>
+    (j['crashDiagnostics']! as List<Object?>).first! as Map<String, Object?>;
+
+Map<String, Object?> _crashMeta(Map<String, Object?> j) =>
+    _crash(j)['diagnosticMetaData']! as Map<String, Object?>;
+
+Map<String, Object?> _crashTree(Map<String, Object?> j) =>
+    _crash(j)['callStackTree']! as Map<String, Object?>;
+
+List<Object?> _crashStacks(Map<String, Object?> j) =>
+    _crashTree(j)['callStacks']! as List<Object?>;
