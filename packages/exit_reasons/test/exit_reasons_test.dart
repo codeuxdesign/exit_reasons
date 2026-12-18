@@ -28,20 +28,22 @@ class _FakePlatform extends ExitReasonsPlatform
 }
 
 void main() {
-  test('a platform with no implementation reports nothing and does not throw',
-      () async {
-    expect(ExitReasonsPlatform.instance, isA<NoExitReasons>());
-    final exits = await ExitReasons.pending();
-    expect(exits, isEmpty);
-    await ExitReasons.setPhase('export');
-    await ExitReasons.acknowledge([
-      ExitRecord(
-        reason: ExitReason.other,
-        side: ExitSide.background,
-        timestamp: DateTime.utc(2026),
-      ),
-    ]);
-  });
+  test(
+    'a platform with no implementation reports nothing and does not throw',
+    () async {
+      expect(ExitReasonsPlatform.instance, isA<NoExitReasons>());
+      final exits = await ExitReasons.pending();
+      expect(exits, isEmpty);
+      await ExitReasons.setPhase('export');
+      await ExitReasons.acknowledge([
+        ExitRecord(
+          reason: ExitReason.other,
+          side: ExitSide.background,
+          timestamp: DateTime.utc(2026),
+        ),
+      ]);
+    },
+  );
 
   test('passes every call to the platform implementation', () async {
     final fake = _FakePlatform();
@@ -55,17 +57,19 @@ void main() {
     expect(fake.phases, ['import', null]);
   });
 
-  test('refuses a phase on every platform, before the platform sees it',
-      () async {
-    final fake = _FakePlatform();
-    ExitReasonsPlatform.instance = fake;
-    await expectLater(ExitReasons.setPhase(''), throwsArgumentError);
-    await expectLater(
-      ExitReasons.setPhase('x' * (maxPhaseBytes + 1)),
-      throwsArgumentError,
-    );
-    expect(fake.phases, isEmpty);
-  });
+  test(
+    'refuses a phase on every platform, before the platform sees it',
+    () async {
+      final fake = _FakePlatform();
+      ExitReasonsPlatform.instance = fake;
+      await expectLater(ExitReasons.setPhase(''), throwsArgumentError);
+      await expectLater(
+        ExitReasons.setPhase('x' * (maxPhaseBytes + 1)),
+        throwsArgumentError,
+      );
+      expect(fake.phases, isEmpty);
+    },
+  );
 
   test('every reason has a distinct wire name', () {
     final names = ExitReason.values.map((r) => r.wireName).toSet();

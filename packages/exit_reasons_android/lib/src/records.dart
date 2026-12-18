@@ -50,18 +50,18 @@ const sdkPackageUpdated = 34;
 /// `REASON_EXCESSIVE_RESOURCE_USAGE` is [ExitReason.other] because the
 /// subreason that would say whether it was the CPU is not public API.
 ExitReason mapReason(int code) => switch (code) {
-      AndroidReason.exitSelf => ExitReason.normal,
-      AndroidReason.signaled => ExitReason.signaled,
-      AndroidReason.lowMemory => ExitReason.memory,
-      AndroidReason.memoryLimiter => ExitReason.memory,
-      AndroidReason.crash => ExitReason.crash,
-      AndroidReason.crashNative => ExitReason.crashNative,
-      AndroidReason.anr => ExitReason.hang,
-      AndroidReason.userRequested => ExitReason.user,
-      AndroidReason.userStopped => ExitReason.user,
-      AndroidReason.packageUpdated => ExitReason.update,
-      _ => ExitReason.other,
-    };
+  AndroidReason.exitSelf => ExitReason.normal,
+  AndroidReason.signaled => ExitReason.signaled,
+  AndroidReason.lowMemory => ExitReason.memory,
+  AndroidReason.memoryLimiter => ExitReason.memory,
+  AndroidReason.crash => ExitReason.crash,
+  AndroidReason.crashNative => ExitReason.crashNative,
+  AndroidReason.anr => ExitReason.hang,
+  AndroidReason.userRequested => ExitReason.user,
+  AndroidReason.userStopped => ExitReason.user,
+  AndroidReason.packageUpdated => ExitReason.update,
+  _ => ExitReason.other,
+};
 
 /// `RunningAppProcessInfo.IMPORTANCE_FOREGROUND` and
 /// `IMPORTANCE_FOREGROUND_SERVICE` are the foreground; everything else is
@@ -109,14 +109,14 @@ abstract final class StateSummary {
 class RawExit {
   /// Reads the map the Kotlin side sends.
   RawExit.fromMap(Map<Object?, Object?> m)
-      : timestamp = m['timestamp']! as int,
-        pid = m['pid']! as int,
-        reason = m['reason']! as int,
-        status = m['status']! as int,
-        importance = m['importance']! as int,
-        processName = m['processName'] as String?,
-        description = m['description'] as String?,
-        summary = m['summary'] as Uint8List?;
+    : timestamp = m['timestamp']! as int,
+      pid = m['pid']! as int,
+      reason = m['reason']! as int,
+      status = m['status']! as int,
+      importance = m['importance']! as int,
+      processName = m['processName'] as String?,
+      description = m['description'] as String?,
+      summary = m['summary'] as Uint8List?;
 
   /// Creates a raw exit, for tests.
   RawExit({
@@ -222,9 +222,9 @@ List<Death> deaths(List<RawExit> history) {
 /// clock was set back sorts below ones already acknowledged, and a watermark
 /// would never report it. A death is acknowledged when any of its records is.
 List<Death> unacknowledged(List<RawExit> history, Set<String> acknowledged) => [
-      for (final d in deaths(history))
-        if (!d.keys.any(acknowledged.contains)) d,
-    ];
+  for (final d in deaths(history))
+    if (!d.keys.any(acknowledged.contains)) d,
+];
 
 /// The [ExitRecord] for [death], read on a device at API level [sdk].
 ///
@@ -241,8 +241,10 @@ ExitRecord toRecord(
   final reason = mapReason(raw.reason);
   final state = death.records
       .map((r) => StateSummary.decode(r.summary))
-      .firstWhere((s) => s.build != null,
-          orElse: () => (build: null, phase: null));
+      .firstWhere(
+        (s) => s.build != null,
+        orElse: () => (build: null, phase: null),
+      );
   return ExitRecord(
     reason: reason,
     side: mapImportance(raw.importance),

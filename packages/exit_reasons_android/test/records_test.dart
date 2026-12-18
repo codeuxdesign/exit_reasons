@@ -55,8 +55,11 @@ void main() {
 
   group('toRecord', () {
     test('before API 34 user and update are one reason', () {
-      final raw =
-          RawExit(timestamp: 1, pid: 2, reason: AndroidReason.userRequested);
+      final raw = RawExit(
+        timestamp: 1,
+        pid: 2,
+        reason: AndroidReason.userRequested,
+      );
       final on33 = toRecord(Death([raw]), sdk: 33, lowMemoryKillReported: true);
       final on34 = toRecord(Death([raw]), sdk: 34, lowMemoryKillReported: true);
       expect(on33.reason, ExitReason.user);
@@ -65,20 +68,25 @@ void main() {
       expect(on34.userIncludesUpdate, isFalse);
     });
 
-    test('a signal carries its number and whether memory kills are reported',
-        () {
-      final raw = RawExit(
-        timestamp: 1,
-        pid: 2,
-        reason: AndroidReason.signaled,
-        status: 9,
-      );
-      final record =
-          toRecord(Death([raw]), sdk: 31, lowMemoryKillReported: false);
-      expect(record.reason, ExitReason.signaled);
-      expect(record.signal, 9);
-      expect(record.lowMemoryKillReported, isFalse);
-    });
+    test(
+      'a signal carries its number and whether memory kills are reported',
+      () {
+        final raw = RawExit(
+          timestamp: 1,
+          pid: 2,
+          reason: AndroidReason.signaled,
+          status: 9,
+        );
+        final record = toRecord(
+          Death([raw]),
+          sdk: 31,
+          lowMemoryKillReported: false,
+        );
+        expect(record.reason, ExitReason.signaled);
+        expect(record.signal, 9);
+        expect(record.lowMemoryKillReported, isFalse);
+      },
+    );
 
     test('a non-signal exit carries no signal, whatever its status', () {
       final raw = RawExit(
@@ -93,34 +101,39 @@ void main() {
       );
     });
 
-    test('carries the raw values, the time in UTC, the build and the phase',
-        () {
-      final raw = RawExit(
-        timestamp: 1734500000123,
-        pid: 4242,
-        reason: AndroidReason.memoryLimiter,
-        status: 0,
-        importance: 100,
-        processName: 'design.codeux.example',
-        description: 'too much memory',
-        summary: _bytes(StateSummary.encode('2.4.0+512', 'export')),
-      );
-      final record =
-          toRecord(Death([raw]), sdk: 37, lowMemoryKillReported: true);
-      expect(record.reason, ExitReason.memory);
-      expect(record.side, ExitSide.foreground);
-      expect(record.timestamp.isUtc, isTrue);
-      expect(record.timestamp.millisecondsSinceEpoch, 1734500000123);
-      expect(record.pid, 4242);
-      expect(record.processName, 'design.codeux.example');
-      expect(record.count, 1);
-      expect(record.build, '2.4.0+512');
-      expect(record.phase, 'export');
-      expect(record.rawReason, 17);
-      expect(record.rawStatus, 0);
-      expect(record.rawImportance, 100);
-      expect(record.description, 'too much memory');
-    });
+    test(
+      'carries the raw values, the time in UTC, the build and the phase',
+      () {
+        final raw = RawExit(
+          timestamp: 1734500000123,
+          pid: 4242,
+          reason: AndroidReason.memoryLimiter,
+          status: 0,
+          importance: 100,
+          processName: 'design.codeux.example',
+          description: 'too much memory',
+          summary: _bytes(StateSummary.encode('2.4.0+512', 'export')),
+        );
+        final record = toRecord(
+          Death([raw]),
+          sdk: 37,
+          lowMemoryKillReported: true,
+        );
+        expect(record.reason, ExitReason.memory);
+        expect(record.side, ExitSide.foreground);
+        expect(record.timestamp.isUtc, isTrue);
+        expect(record.timestamp.millisecondsSinceEpoch, 1734500000123);
+        expect(record.pid, 4242);
+        expect(record.processName, 'design.codeux.example');
+        expect(record.count, 1);
+        expect(record.build, '2.4.0+512');
+        expect(record.phase, 'export');
+        expect(record.rawReason, 17);
+        expect(record.rawStatus, 0);
+        expect(record.rawImportance, 100);
+        expect(record.description, 'too much memory');
+      },
+    );
   });
 
   group('StateSummary', () {

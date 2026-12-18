@@ -19,7 +19,7 @@ import 'src/tombstone.dart';
 class ExitReasonsAndroid extends ExitReasonsPlatform {
   /// Creates the implementation. [channel] is for tests.
   ExitReasonsAndroid({@visibleForTesting MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(channelName);
+    : _channel = channel ?? const MethodChannel(channelName);
 
   /// The method channel's name.
   static const channelName = 'design.codeux.exit_reasons/android';
@@ -47,12 +47,14 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
   }
 
   Future<
-      ({
-        int sdk,
-        bool lowMemoryKillReported,
-        List<RawExit> history,
-        Set<String> acknowledged,
-      })> _history() async {
+    ({
+      int sdk,
+      bool lowMemoryKillReported,
+      List<RawExit> history,
+      Set<String> acknowledged,
+    })
+  >
+  _history() async {
     final h = await _channel.invokeMapMethod<String, Object?>('history');
     return (
       sdk: h?['sdk'] as int? ?? 0,
@@ -81,10 +83,10 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
       return null;
     }
     try {
-      final bytes = await _channel.invokeMethod<Uint8List>(
-        'trace',
-        {'timestamp': raw.timestamp, 'pid': raw.pid},
-      );
+      final bytes = await _channel.invokeMethod<Uint8List>('trace', {
+        'timestamp': raw.timestamp,
+        'pid': raw.pid,
+      });
       if (bytes == null) {
         return null;
       }
