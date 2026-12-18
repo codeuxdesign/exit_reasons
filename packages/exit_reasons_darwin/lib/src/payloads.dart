@@ -279,12 +279,37 @@ List<ExitFrame> crashingThread(Map<String, Object?>? tree) {
       ExitFrame(
         module: _string(f['binaryName']),
         buildId: _string(f['binaryUUID']),
-        relativePc: _int(f['offsetIntoBinaryTextSegment']),
+        relativePc: relativePc(f),
       ),
     );
     level = _list(f['subFrames']);
   }
   return frames;
+}
+
+/// The smallest value `offsetIntoBinaryTextSegment` can take when it is a
+/// load address rather than an offset: arm64 Darwin maps no image below
+/// 4 GiB, and no text segment reaches that size.
+const loadAddressFloor = 0x100000000;
+
+/// A frame's program counter relative to its binary's text segment.
+///
+/// Current iOS sends that as `offsetIntoBinaryTextSegment`; on an iPhone XR
+/// with iOS 18.7, `address` minus it was the same page-aligned load address
+/// for every frame of a binary. Payloads from older releases have instead
+/// held the binary's load address in that field, so a value at or above
+/// [loadAddressFloor] is read as one, and the offset is `address` minus it.
+/// Without an `address` at or above it, the frame has no offset.
+int? relativePc(Map<String, Object?> frame) {
+  final offset = _int(frame['offsetIntoBinaryTextSegment']);
+  if (offset == null || offset < loadAddressFloor) {
+    return offset;
+  }
+  final address = _int(frame['address']);
+  if (address == null || address < offset) {
+    return null;
+  }
+  return address - offset;
 }
 
 /// Darwin's signal numbers and their names.

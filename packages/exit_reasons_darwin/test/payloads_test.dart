@@ -266,6 +266,71 @@ void main() {
       }
     });
 
+    group('an offset field that holds a load address', () {
+      // The values of a payload posted to Apple's developer forums in 2021
+      // (thread 681967), from a release that sent the binary's load address
+      // in offsetIntoBinaryTextSegment.
+      test('gives address minus load address', () {
+        expect(
+          relativePc({
+            'offsetIntoBinaryTextSegment': 4329963520,
+            'address': 4333717704,
+          }),
+          0x3948c8,
+        );
+      });
+
+      test('gives no offset without an address beyond it', () {
+        expect(relativePc({'offsetIntoBinaryTextSegment': 4329963520}), isNull);
+        expect(
+          relativePc({
+            'offsetIntoBinaryTextSegment': 4329963520,
+            'address': 4329963519,
+          }),
+          isNull,
+        );
+      });
+
+      test('is read in a frame of the attributed thread', () {
+        final frames = crashingThread({
+          'callStackPerThread': true,
+          'callStacks': [
+            {
+              'threadAttributed': true,
+              'callStackRootFrames': [
+                {
+                  'binaryName': 'Runner',
+                  'binaryUUID': 'U',
+                  'offsetIntoBinaryTextSegment': 4329963520,
+                  'address': 4333717704,
+                },
+              ],
+            },
+          ],
+        });
+        expect(frames.single.relativePc, 0x3948c8);
+      });
+    });
+
+    test('an offset below the floor is taken as it is', () {
+      expect(
+        relativePc({
+          'offsetIntoBinaryTextSegment': loadAddressFloor - 1,
+          'address': 0x1ec0041dc,
+        }),
+        loadAddressFloor - 1,
+      );
+    });
+
+    test('every frame of the iPhone payload is a true offset', () {
+      final records = recordsOf(
+        payload(PayloadKind.diagnostic, fixture('xr_crash_payload.json')),
+      );
+      final frames = records.single.record.trace!.frames;
+      expect(frames[4].relativePc, 0x12d840);
+      expect(frames.every((f) => f.relativePc! < loadAddressFloor), isTrue);
+    });
+
     test('a runaway stack is cut at maxFrames', () {
       Map<String, Object?> chain(int depth) {
         Map<String, Object?> f = {'binaryName': 'Runner', 'binaryUUID': 'U'};

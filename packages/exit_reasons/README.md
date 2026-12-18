@@ -156,7 +156,9 @@ which after an update is not the one reading it.
   delivered before the app first ran with the plugin are not seen.
 - **Frames.** A frame's `module` is the binary's file name (`MyApp`, `App`,
   `libsystem_kernel.dylib`), `buildId` its UUID, and `relativePc` the offset
-  into its text segment, which symbolicate against the build's dSYMs.
+  into its text segment, which symbolicate against the build's dSYMs. The
+  offset does not change between launches, also on older iOS releases that
+  sent a load address in its place.
 
 ## Privacy
 
