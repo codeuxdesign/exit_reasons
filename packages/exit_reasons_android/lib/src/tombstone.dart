@@ -162,7 +162,9 @@ class _ProtoReader {
 
   Uint8List lengthDelimited() {
     final length = varint();
-    if (length < 0 || _pos + length > _end) {
+    // Compared as a remainder, not as a sum: a length near 2^63 would wrap
+    // the sum negative and pass.
+    if (length < 0 || length > _end - _pos) {
       throw FormatException('length $length past the end at byte $_pos');
     }
     final view = Uint8List.sublistView(_bytes, _pos, _pos + length);
@@ -192,7 +194,7 @@ class _ProtoReader {
   }
 
   void _advance(int n) {
-    if (_pos + n > _end) {
+    if (n > _end - _pos) {
       throw FormatException('truncated field at byte $_pos');
     }
     _pos += n;

@@ -159,49 +159,18 @@ void main() {
     ];
     final all = {'300/30', '200/20', '100/10'};
 
-    Set<String> ack(
-      String upTo, {
-      Set<String> acknowledged = const {},
-      Set<String>? handedOut,
-      List<RawExit>? from,
-    }) =>
-        acknowledgeUpTo(
-          history: from ?? history,
-          acknowledged: acknowledged,
-          handedOut: handedOut ?? all,
-          upTo: upTo,
-        );
+    test('the key is the timestamp and the pid', () {
+      expect(history.map((e) => e.key), ['300/30', '200/20', '100/10']);
+    });
 
     test('with nothing acknowledged every exit is pending', () {
       expect(unacknowledged(history, {}), history);
     });
 
-    test('acknowledging the newest covers every exit handed out', () {
-      final keys = ack('300/30');
-      expect(keys, all);
-      expect(unacknowledged(history, keys), isEmpty);
-    });
-
-    test('acknowledging the middle one leaves the newer pending', () {
-      final keys = ack('200/20');
-      expect(keys, {'200/20', '100/10'});
-      expect(unacknowledged(history, keys).map((e) => e.pid), [30]);
-    });
-
-    test('acknowledging newest first, one by one, never takes one back', () {
-      var keys = <String>{};
-      for (final e in history) {
-        keys = ack(e.key, acknowledged: keys);
-        expect(unacknowledged(history, keys), isEmpty);
-      }
-    });
-
-    test('acknowledging oldest first, one by one, ends with all', () {
-      var keys = <String>{};
-      for (final e in history.reversed) {
-        keys = ack(e.key, acknowledged: keys);
-      }
-      expect(keys, all);
+    test('only the acknowledged exits are left out, whatever their order', () {
+      expect(unacknowledged(history, {'300/30'}).map((e) => e.pid), [20, 10]);
+      expect(unacknowledged(history, {'200/20'}).map((e) => e.pid), [30, 10]);
+      expect(unacknowledged(history, all), isEmpty);
     });
 
     test('an exit stamped before the clock moved back is still reported', () {
@@ -215,30 +184,9 @@ void main() {
       );
     });
 
-    test('covering never acknowledges an exit the app was not handed', () {
-      final moved = [...history, RawExit(timestamp: 150, pid: 40, reason: 4)]
-        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      final keys = ack('300/30', from: moved);
-      expect(keys, all, reason: '150/40 sorts after 300/30 but was not seen');
-      expect(unacknowledged(moved, keys).map((e) => e.pid), [40]);
-    });
-
     test('the same time with another pid is another exit', () {
       final twin = [RawExit(timestamp: 300, pid: 31, reason: 4), ...history];
       expect(unacknowledged(twin, all).map((e) => e.pid), [31]);
-    });
-
-    test('exits gone from Android\'s buffer are dropped from the set', () {
-      final keys = ack(
-        '300/30',
-        acknowledged: {'50/5', '200/20'},
-        handedOut: {'300/30'},
-      );
-      expect(keys, {'300/30', '200/20'});
-    });
-
-    test('acknowledging an exit gone from the buffer adds nothing', () {
-      expect(ack('50/5', acknowledged: {'200/20'}), {'200/20'});
     });
   });
 }

@@ -229,7 +229,9 @@ class ExitFrame {
   /// The binary's build id, which identifies the symbols that match it.
   final String? buildId;
 
-  /// The program counter relative to the start of [module].
+  /// The program counter relative to the start of [module]. When [module] is
+  /// null because the platform could not name the mapping, this is the
+  /// absolute program counter it printed.
   final int? relativePc;
 
   /// The function, or for a managed frame the fully qualified method.

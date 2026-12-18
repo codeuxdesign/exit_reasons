@@ -56,8 +56,18 @@ void main() {
           }
           return traces[key];
         case 'acknowledge':
+          // What the Kotlin side does: add the keys, keep only what Android
+          // still holds.
           final args = call.arguments as Map<Object?, Object?>;
-          history['acknowledged'] = args['keys'];
+          final held = {
+            for (final r in (history['records']! as List<Object?>)
+                .cast<Map<String, Object?>>())
+              '${r['timestamp']}/${r['pid']}',
+          };
+          history['acknowledged'] = {
+            ...history['acknowledged']! as List<Object?>,
+            ...args['keys']! as List<Object?>,
+          }.where(held.contains).toList();
           return null;
         default:
           return null;
@@ -154,17 +164,31 @@ void main() {
     ];
     final android = ExitReasonsAndroid();
     final records = await android.pending();
-    await android.acknowledge(records.first);
+    await android.acknowledge(records);
     expect(calls.last.method, 'acknowledge');
     expect(
       (calls.last.arguments as Map<Object?, Object?>)['keys'],
-      unorderedEquals(['1734500000123/77', '1734400000000/66']),
+      ['1734500000123/77', '1734400000000/66'],
     );
     expect(await android.pending(), isEmpty);
     expect(await ExitReasonsAndroid().pending(), isEmpty, reason: 'next run');
   });
 
-  test('a newest-first loop of acknowledgements leaves nothing pending',
+  test('acknowledging one record leaves every other one pending', () async {
+    history['records'] = [
+      exit(300, 30, AndroidReason.crash),
+      exit(200, 20, AndroidReason.crash),
+      exit(100, 10, AndroidReason.crash),
+    ];
+    final android = ExitReasonsAndroid();
+    final records = await android.pending();
+    // A newest-first loop that dies after the first record: the two it never
+    // reached must come back.
+    await android.acknowledge([records.first]);
+    expect((await android.pending()).map((r) => r.pid), [20, 10]);
+  });
+
+  test('acknowledgements in any order add up and are never taken back',
       () async {
     history['records'] = [
       exit(300, 30, AndroidReason.crash),
@@ -173,8 +197,15 @@ void main() {
     ];
     final android = ExitReasonsAndroid();
     final records = await android.pending();
-    await Future.wait([for (final r in records) android.acknowledge(r)]);
+    for (final r in [records[1], records[0], records[2]]) {
+      await android.acknowledge([r]);
+    }
     expect(await ExitReasonsAndroid().pending(), isEmpty);
+  });
+
+  test('acknowledging nothing sends nothing', () async {
+    await ExitReasonsAndroid().acknowledge(const []);
+    expect(calls, isEmpty);
   });
 
   test('sets a phase, and refuses one it cannot write before calling',

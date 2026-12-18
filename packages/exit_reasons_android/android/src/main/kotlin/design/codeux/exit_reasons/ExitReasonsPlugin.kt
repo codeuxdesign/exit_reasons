@@ -3,6 +3,7 @@ package design.codeux.exit_reasons
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -38,7 +39,7 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         io.execute {
             try {
                 StateSummary.writeOnce(context)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.w(TAG, "could not write the process state summary", e)
             }
         }
@@ -133,14 +134,29 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     /**
-     * Replaces the acknowledged set with [keys] (`timestamp/pid`), which the
-     * Dart side computed from the current history.
+     * Adds [keys] (`timestamp/pid`) to the acknowledged set, and drops what
+     * Android no longer holds so the set never outgrows its buffer.
+     *
+     * The read, the merge and the write all happen here, on the one worker
+     * thread every engine in the process shares, so two acknowledgements
+     * cannot overwrite each other, and a history read queued after this one
+     * sees its result. Two processes of one app reading exits would still
+     * race: SharedPreferences is per process.
      */
     private fun acknowledge(keys: List<String>) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return
+        }
+        val am = context.getSystemService(ActivityManager::class.java)
+        val held = am.getHistoricalProcessExitReasons(null, 0, 0)
+            .map { "${it.timestamp}/${it.pid}" }
+            .toSet()
+        val stored = prefs().getStringSet(KEY_ACKNOWLEDGED, null) ?: emptySet()
+        val next = HashSet((stored + keys).filter { it in held })
         // commit, not apply: the set has to be on disk before Dart goes on,
         // or a death right after would bring the records back.
         val ok = prefs().edit()
-            .putStringSet(KEY_ACKNOWLEDGED, HashSet(keys))
+            .putStringSet(KEY_ACKNOWLEDGED, next)
             .commit()
         if (!ok) {
             throw IllegalStateException("could not store the acknowledged exits")
@@ -183,16 +199,20 @@ internal object StateSummary {
             written = true
             return
         }
-        val tail = "$SEPARATOR${phase ?: ""}".toByteArray(Charsets.UTF_8)
+        val info = packageInfo(context)
         val head = "$MARKER$SEPARATOR".toByteArray(Charsets.UTF_8)
-        require(head.size + tail.size <= MAX_BYTES) {
+        // The build number is kept whole: it is the part that tells builds
+        // apart. A version name long enough to overflow the summary is
+        // shortened instead, rather than losing the summary and the phase.
+        val code = "+${info.longVersionCode}".toByteArray(Charsets.UTF_8)
+        val tail = "$SEPARATOR${phase ?: ""}".toByteArray(Charsets.UTF_8)
+        val room = MAX_BYTES - head.size - code.size - tail.size
+        require(room >= 0) {
             "the phase leaves no room in Android's $MAX_BYTES-byte summary"
         }
-        // A version name long enough to overflow the summary is shortened
-        // rather than losing the summary, and the phase with it.
-        val build = fit(build(context), MAX_BYTES - head.size - tail.size)
+        val name = fit(info.versionName ?: "", room)
         context.getSystemService(ActivityManager::class.java)
-            .setProcessStateSummary(head + build + tail)
+            .setProcessStateSummary(head + name + code + tail)
         written = true
     }
 
@@ -205,15 +225,13 @@ internal object StateSummary {
         return s.toByteArray(Charsets.UTF_8)
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun build(context: Context): String {
+    private fun packageInfo(context: Context): PackageInfo {
         val pm = context.packageManager
-        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
         } else {
             @Suppress("DEPRECATION")
             pm.getPackageInfo(context.packageName, 0)
         }
-        return "${info.versionName ?: ""}+${info.longVersionCode}"
     }
 }

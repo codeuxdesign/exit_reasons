@@ -20,7 +20,8 @@ class _FakePlatform extends ExitReasonsPlatform
   Future<List<ExitRecord>> pending() async => records;
 
   @override
-  Future<void> acknowledge(ExitRecord upTo) async => acknowledged.add(upTo);
+  Future<void> acknowledge(Iterable<ExitRecord> records) async =>
+      acknowledged.addAll(records);
 
   @override
   Future<void> setPhase(String? phase) async => phases.add(phase);
@@ -33,13 +34,13 @@ void main() {
     final exits = await ExitReasons.pending();
     expect(exits, isEmpty);
     await ExitReasons.setPhase('export');
-    await ExitReasons.acknowledge(
+    await ExitReasons.acknowledge([
       ExitRecord(
         reason: ExitReason.other,
         side: ExitSide.background,
         timestamp: DateTime.utc(2026),
       ),
-    );
+    ]);
   });
 
   test('passes every call to the platform implementation', () async {
@@ -47,8 +48,8 @@ void main() {
     ExitReasonsPlatform.instance = fake;
     final exits = await ExitReasons.pending();
     expect(exits, fake.records);
-    await ExitReasons.acknowledge(exits.first);
-    expect(fake.acknowledged, [exits.first]);
+    await ExitReasons.acknowledge(exits);
+    expect(fake.acknowledged, exits);
     await ExitReasons.setPhase('import');
     await ExitReasons.setPhase(null);
     expect(fake.phases, ['import', null]);

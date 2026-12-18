@@ -53,7 +53,7 @@ class _ExitsPageState extends State<ExitsPage> {
     if (exits == null || exits.isEmpty) {
       return;
     }
-    await ExitReasons.acknowledge(exits.first);
+    await ExitReasons.acknowledge(exits);
     await _load();
   }
 

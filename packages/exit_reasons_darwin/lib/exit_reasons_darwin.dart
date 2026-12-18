@@ -22,7 +22,7 @@ class ExitReasonsDarwin extends ExitReasonsPlatform {
 
   /// Does nothing, because [pending] returns nothing.
   @override
-  Future<void> acknowledge(ExitRecord upTo) async {}
+  Future<void> acknowledge(Iterable<ExitRecord> records) async {}
 
   /// Does nothing yet.
   @override

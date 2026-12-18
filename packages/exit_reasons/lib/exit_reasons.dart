@@ -12,9 +12,7 @@
 ///   add(exit.reason.wireName, exit.count, side: exit.side, build: exit.build);
 /// }
 /// // Only once the counts are safely stored:
-/// if (exits.isNotEmpty) {
-///   await ExitReasons.acknowledge(exits.first);
-/// }
+/// await ExitReasons.acknowledge(exits);
 /// ```
 library;
 
@@ -36,15 +34,14 @@ abstract final class ExitReasons {
   static Future<List<ExitRecord>> pending() =>
       ExitReasonsPlatform.instance.pending();
 
-  /// Acknowledges [upTo] and every older record [pending] returned in this
-  /// run. Pass the first (newest) record from [pending] to acknowledge them
-  /// all.
+  /// Acknowledges exactly [records], so [pending] does not return them again
+  /// in this run or any later one.
   ///
-  /// Acknowledging records one at a time, oldest or newest first, is safe
-  /// too: an acknowledgement is never taken back. A record this run was not
-  /// handed is never acknowledged by covering it, even when it sorts as older.
-  static Future<void> acknowledge(ExitRecord upTo) =>
-      ExitReasonsPlatform.instance.acknowledge(upTo);
+  /// Pass the whole list from [pending] once everything made of it is
+  /// stored, or one record at a time as each is: only the records named are
+  /// acknowledged, in any order, and an acknowledgement is never taken back.
+  static Future<void> acknowledge(Iterable<ExitRecord> records) =>
+      ExitReasonsPlatform.instance.acknowledge(records);
 
   /// Records what this run is doing, such as `export`, so that if it ends
   /// now its record carries it as [ExitRecord.phase]. Null clears it.

@@ -28,22 +28,24 @@ Future<void> reportExits() async {
   }
   await myCounter.flush();
   // Only now, so a run that dies before the flush reports them again.
-  if (exits.isNotEmpty) {
-    await ExitReasons.acknowledge(exits.first);
-  }
+  await ExitReasons.acknowledge(exits);
 }
 ```
 
 `pending()` returns the same records on every call and at every launch until
-`acknowledge` covers them. That order matters: an app that is crashing tends to
+they are acknowledged. That order matters: an app that is crashing tends to
 crash early, and records marked as seen the moment they were read would be lost
 with the run that read them.
 
-Acknowledging a record covers it and every older record `pending()` returned in
-this run. An acknowledgement is never taken back, so acknowledging one record at
-a time, in either order, is safe. A record the app was never handed is never
-covered, even if it sorts as older; that is the exit recorded after the
-device's clock was set back.
+`acknowledge` takes exactly the records it is given, so acknowledging the whole
+list at once, or one record at a time as each is stored, in any order, are both
+safe. An acknowledgement is never taken back. Records are told apart by their
+time and process id, not by their order, so an exit recorded after the device's
+clock was set back is still reported.
+
+On Android, read and acknowledge exits from one process of the app only. The
+acknowledgements are kept per app, and two processes writing them at once can
+bring an acknowledged record back.
 
 Count with `count`, not with the number of records. Android reports each exit
 on its own and `count` is always 1 there, but the planned Apple implementation

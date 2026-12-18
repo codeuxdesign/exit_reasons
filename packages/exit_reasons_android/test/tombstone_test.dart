@@ -64,6 +64,14 @@ void main() {
     expect(() => crashingThreadOfTombstone(cut), throwsFormatException);
   });
 
+  test('a length that would wrap past 2^63 is a FormatException', () {
+    final bytes = Uint8List.fromList([
+      (10 << 3) | 2, // field 10, length-delimited
+      0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f, // ~2^63
+    ]);
+    expect(() => crashingThreadOfTombstone(bytes), throwsFormatException);
+  });
+
   test('a deprecated group wire type is a FormatException', () {
     expect(
       () => crashingThreadOfTombstone(Uint8List.fromList([(7 << 3) | 3])),

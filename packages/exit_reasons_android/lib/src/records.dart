@@ -174,38 +174,6 @@ List<RawExit> unacknowledged(List<RawExit> history, Set<String> acknowledged) =>
         if (!acknowledged.contains(e.key)) e,
     ];
 
-/// The acknowledged set after acknowledging [upTo]: what was already
-/// acknowledged, [upTo], and every exit Android lists after [upTo] (older) that
-/// was [handedOut] to the app in this run.
-///
-/// Only exits still in [history] are kept, so the set never outgrows
-/// Android's buffer. An exit the app was never handed is never acknowledged,
-/// even when it sorts after [upTo]; that is the exit recorded after the clock
-/// went back, or one from another process of the app that ended while this
-/// one ran.
-Set<String> acknowledgeUpTo({
-  required List<RawExit> history,
-  required Set<String> acknowledged,
-  required Set<String> handedOut,
-  required String upTo,
-}) {
-  final keys = [for (final e in history) e.key];
-  final result = {
-    for (final k in keys)
-      if (acknowledged.contains(k)) k,
-  };
-  final at = keys.indexOf(upTo);
-  if (at >= 0) {
-    result.add(upTo);
-    for (final k in keys.skip(at + 1)) {
-      if (handedOut.contains(k)) {
-        result.add(k);
-      }
-    }
-  }
-  return result;
-}
-
 /// The [ExitRecord] for [raw], read on a device at API level [sdk].
 ExitRecord toRecord(
   RawExit raw, {

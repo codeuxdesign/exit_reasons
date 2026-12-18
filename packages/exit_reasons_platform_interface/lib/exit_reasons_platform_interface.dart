@@ -37,10 +37,10 @@ abstract class ExitReasonsPlatform extends PlatformInterface {
   /// records.
   Future<List<ExitRecord>> pending();
 
-  /// Acknowledges [upTo] and every older record that [pending] returned in
-  /// this run, so [pending] does not return them again. Acknowledging an older
-  /// record after a newer one never takes the newer one back.
-  Future<void> acknowledge(ExitRecord upTo);
+  /// Acknowledges exactly [records], so [pending] does not return them again.
+  /// An acknowledgement is never taken back, and records not named are not
+  /// touched.
+  Future<void> acknowledge(Iterable<ExitRecord> records);
 
   /// Records [phase] as what this run is doing, so that if it ends now the
   /// record of its end carries [ExitRecord.phase]. Null clears it.
@@ -56,7 +56,7 @@ class NoExitReasons extends ExitReasonsPlatform {
   Future<List<ExitRecord>> pending() async => const [];
 
   @override
-  Future<void> acknowledge(ExitRecord upTo) async {}
+  Future<void> acknowledge(Iterable<ExitRecord> records) async {}
 
   @override
   Future<void> setPhase(String? phase) async {}
