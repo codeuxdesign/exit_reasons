@@ -1,0 +1,7 @@
+dependency_overrides:
+  exit_reasons_android:
+    path: ../../exit_reasons_android
+  exit_reasons_darwin:
+    path: ../../exit_reasons_darwin
+  exit_reasons_platform_interface:
+    path: ../../exit_reasons_platform_interface

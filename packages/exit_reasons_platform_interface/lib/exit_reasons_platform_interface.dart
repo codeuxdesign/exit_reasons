@@ -10,6 +10,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'src/exit_record.dart';
 
 export 'src/exit_record.dart';
+export 'src/phase.dart';
 
 /// What a platform implementation of `exit_reasons` provides.
 abstract class ExitReasonsPlatform extends PlatformInterface {
@@ -36,12 +37,15 @@ abstract class ExitReasonsPlatform extends PlatformInterface {
   /// records.
   Future<List<ExitRecord>> pending();
 
-  /// Acknowledges [upTo] and every record older than it, so [pending] does
-  /// not return them again.
+  /// Acknowledges [upTo] and every older record that [pending] returned in
+  /// this run, so [pending] does not return them again. Acknowledging an older
+  /// record after a newer one never takes the newer one back.
   Future<void> acknowledge(ExitRecord upTo);
 
   /// Records [phase] as what this run is doing, so that if it ends now the
   /// record of its end carries [ExitRecord.phase]. Null clears it.
+  ///
+  /// The app-facing package has already passed [phase] through [checkPhase].
   Future<void> setPhase(String? phase);
 }
 

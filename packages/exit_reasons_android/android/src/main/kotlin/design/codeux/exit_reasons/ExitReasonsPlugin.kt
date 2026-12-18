@@ -55,7 +55,7 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 trace(call.argument<Number>("timestamp")!!.toLong(), call.argument<Int>("pid")!!)
             }
             "acknowledge" -> background(result) {
-                acknowledge(call.argument<Number>("timestamp")!!.toLong(), call.argument<Int>("pid")!!)
+                acknowledge(call.argument<List<String>>("keys")!!)
                 null
             }
             "setPhase" -> background(result) {
@@ -68,10 +68,13 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private fun background(result: MethodChannel.Result, work: () -> Any?) {
         io.execute {
+            // Throwable, not Exception: an OutOfMemoryError while buffering a
+            // trace would otherwise end the process, and the next launch
+            // would read the same trace again.
             try {
                 val value = work()
                 main.post { result.success(value) }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 main.post { result.error(e.javaClass.simpleName, e.message, null) }
             }
         }
@@ -84,19 +87,11 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
         val am = context.getSystemService(ActivityManager::class.java)
         val records = am.getHistoricalProcessExitReasons(null, 0, 0).map { it.toMap() }
-        val prefs = prefs()
-        val watermark = if (prefs.contains(KEY_TIMESTAMP)) {
-            mapOf(
-                "timestamp" to prefs.getLong(KEY_TIMESTAMP, 0),
-                "pid" to prefs.getInt(KEY_PID, 0),
-            )
-        } else {
-            null
-        }
+        val acknowledged = prefs().getStringSet(KEY_ACKNOWLEDGED, null)?.toList() ?: emptyList()
         return mapOf(
             "sdk" to sdk,
             "lowMemoryKillReportSupported" to ActivityManager.isLowMemoryKillReportSupported(),
-            "watermark" to watermark,
+            "acknowledged" to acknowledged,
             "records" to records,
         )
     }
@@ -108,6 +103,7 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         "reason" to reason,
         "status" to status,
         "importance" to importance,
+        "processName" to processName,
         "description" to description,
         "summary" to processStateSummary,
     )
@@ -136,15 +132,18 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
-    private fun acknowledge(timestamp: Long, pid: Int) {
-        // commit, not apply: the watermark has to be on disk before Dart
-        // goes on, or a death right after would bring the records back.
+    /**
+     * Replaces the acknowledged set with [keys] (`timestamp/pid`), which the
+     * Dart side computed from the current history.
+     */
+    private fun acknowledge(keys: List<String>) {
+        // commit, not apply: the set has to be on disk before Dart goes on,
+        // or a death right after would bring the records back.
         val ok = prefs().edit()
-            .putLong(KEY_TIMESTAMP, timestamp)
-            .putInt(KEY_PID, pid)
+            .putStringSet(KEY_ACKNOWLEDGED, HashSet(keys))
             .commit()
         if (!ok) {
-            throw IllegalStateException("could not store the watermark")
+            throw IllegalStateException("could not store the acknowledged exits")
         }
     }
 
@@ -154,9 +153,8 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         const val TAG = "exit_reasons"
         const val CHANNEL = "design.codeux.exit_reasons/android"
         const val PREFS = "design.codeux.exit_reasons"
-        const val KEY_TIMESTAMP = "watermark.timestamp"
-        const val KEY_PID = "watermark.pid"
-        const val MAX_TRACE_BYTES = 16 * 1024 * 1024
+        const val KEY_ACKNOWLEDGED = "acknowledged"
+        const val MAX_TRACE_BYTES = 8 * 1024 * 1024
         val io = Executors.newSingleThreadExecutor()
     }
 }
@@ -185,13 +183,26 @@ internal object StateSummary {
             written = true
             return
         }
-        val bytes = "$MARKER$SEPARATOR${build(context)}$SEPARATOR${phase ?: ""}"
-            .toByteArray(Charsets.UTF_8)
-        require(bytes.size <= MAX_BYTES) {
-            "the state summary is ${bytes.size} bytes; Android allows $MAX_BYTES"
+        val tail = "$SEPARATOR${phase ?: ""}".toByteArray(Charsets.UTF_8)
+        val head = "$MARKER$SEPARATOR".toByteArray(Charsets.UTF_8)
+        require(head.size + tail.size <= MAX_BYTES) {
+            "the phase leaves no room in Android's $MAX_BYTES-byte summary"
         }
-        context.getSystemService(ActivityManager::class.java).setProcessStateSummary(bytes)
+        // A version name long enough to overflow the summary is shortened
+        // rather than losing the summary, and the phase with it.
+        val build = fit(build(context), MAX_BYTES - head.size - tail.size)
+        context.getSystemService(ActivityManager::class.java)
+            .setProcessStateSummary(head + build + tail)
         written = true
+    }
+
+    /** [text] in UTF-8, cut at a character boundary to at most [max] bytes. */
+    private fun fit(text: String, max: Int): ByteArray {
+        var s = text
+        while (s.toByteArray(Charsets.UTF_8).size > max) {
+            s = s.substring(0, s.offsetByCodePoints(s.length, -1))
+        }
+        return s.toByteArray(Charsets.UTF_8)
     }
 
     @RequiresApi(Build.VERSION_CODES.R)

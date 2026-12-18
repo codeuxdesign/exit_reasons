@@ -4,5 +4,5 @@
   returns how earlier runs ended, from `ApplicationExitInfo`, until
   `ExitReasons.acknowledge` covers them. `ExitReasons.setPhase` records what a
   run is doing, and each record carries the phase and build of the run that
-  ended.
+  ended. Needs Flutter 3.44 or later.
 - iOS, macOS and every other platform return an empty list.

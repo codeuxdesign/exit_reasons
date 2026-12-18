@@ -1,6 +1,9 @@
 import 'package:exit_reasons_android/src/anr_trace.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+// In the shape ART's native stack dump prints: the symbol always in
+// parentheses, `???` when unknown, and a library loaded straight from the APK
+// named by the APK and its offset.
 const _trace = '''
 ----- pid 12345 at 2026-12-18 10:00:00.000000000+0100 -----
 Cmd line: design.codeux.example
@@ -16,8 +19,11 @@ DALVIK THREADS (3):
   | sysTid=12345 nice=-10 cgrp=top-app sched=0/0 handle=0x7b
   | held mutexes=
   native: #00 pc 000000000004f1c8  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: 4e8e)
-  native: #01 pc 0000000000123abc  /data/app/~~r4nd==/design.codeux.example-x==/lib/arm64/libapp.so (BuildId: beef)
-  native: #02 pc 0000000000000abc  [anon:dalvik-jit-code-cache]
+  native: #01 pc 0000000000123abc  /data/app/~~r4nd==/design.codeux.example-x==/split_config.arm64_v8a.apk (offset 9d1000) (???) (BuildId: beef)
+  native: #02 pc 0000000000045678  /system/lib64/libutils.so ((anonymous namespace)::Run+12) (BuildId: 77aa)
+  native: #03 pc 0000000000000abc  /memfd:jit-cache (deleted) (offset 2000000) (art_jni_trampoline+112)
+  native: #04 pc 0000000000000def  ??? (???)
+  native: #05 pc 0000000000000123  [anon:dalvik-jit-code-cache]
   at java.lang.Thread.sleep(Native method)
   - sleeping on <0x0b3ea3a8> (a java.lang.Object)
   at design.codeux.example.MainActivity.onCreate(MainActivity.kt:20)
@@ -28,22 +34,28 @@ DALVIK THREADS (3):
 ''';
 
 void main() {
+  final frames = mainThreadOfAnrTrace(_trace)!.frames;
+
   test('takes the first main thread and only its frames', () {
-    final trace = mainThreadOfAnrTrace(_trace)!;
-    expect(trace.threadName, 'main');
-    expect(trace.frames.map((f) => f.toString()), [
+    expect(mainThreadOfAnrTrace(_trace)!.threadName, 'main');
+    expect(frames.map((f) => f.toString()), [
       'pc 000000000004f1c8  /apex/com.android.runtime/lib64/bionic/libc.so '
           '(syscall+24) (BuildId: 4e8e)',
-      'pc 0000000000123abc  /data/app/~~r4nd==/design.codeux.example-x==/lib/'
-          'arm64/libapp.so (BuildId: beef)',
-      'pc 0000000000000abc  [anon:dalvik-jit-code-cache]',
+      'pc 0000000000123abc  /data/app/~~r4nd==/design.codeux.example-x==/'
+          'split_config.arm64_v8a.apk (BuildId: beef)',
+      'pc 0000000000045678  /system/lib64/libutils.so '
+          '((anonymous namespace)::Run+12) (BuildId: 77aa)',
+      'pc 0000000000000abc  /memfd:jit-cache (deleted) '
+          '(art_jni_trampoline+112)',
+      'pc 0000000000000def  ???',
+      'pc 0000000000000123  [anon:dalvik-jit-code-cache]',
       'at java.lang.Thread.sleep(Native method)',
       'at design.codeux.example.MainActivity.onCreate(MainActivity.kt:20)',
     ]);
   });
 
   test('reads a native frame into its parts', () {
-    final frame = mainThreadOfAnrTrace(_trace)!.frames.first;
+    final frame = frames.first;
     expect(frame.relativePc, 0x4f1c8);
     expect(frame.module, '/apex/com.android.runtime/lib64/bionic/libc.so');
     expect(frame.moduleName, 'libc.so');
@@ -52,19 +64,36 @@ void main() {
     expect(frame.buildId, '4e8e');
   });
 
-  test('a native frame with no symbol has neither symbol nor offset', () {
-    final frame = mainThreadOfAnrTrace(_trace)!.frames[1];
-    expect(frame.symbol, isNull);
+  test('a library in the APK keeps its build id and has no symbol', () {
+    final frame = frames[1];
+    expect(frame.symbol, isNull, reason: '(???) is no symbol');
     expect(frame.symbolOffset, isNull);
     expect(frame.buildId, 'beef');
-    expect(frame.moduleName, 'libapp.so');
+    expect(frame.moduleName, 'split_config.arm64_v8a.apk');
+  });
+
+  test('a symbol holding parentheses is read whole', () {
+    expect(frames[2].symbol, '(anonymous namespace)::Run');
+    expect(frames[2].symbolOffset, 12);
+  });
+
+  test('a deleted mapping is a module, not a symbol', () {
+    expect(frames[3].module, '/memfd:jit-cache (deleted)');
+    expect(frames[3].symbol, 'art_jni_trampoline');
+    expect(frames[3].buildId, isNull);
+  });
+
+  test('an unknown mapping has no module', () {
+    expect(frames[4].module, isNull);
+    expect(frames[4].relativePc, 0xdef);
   });
 
   test('reads a Java frame into its method and source', () {
-    final frame = mainThreadOfAnrTrace(_trace)!.frames.last;
+    final frame = frames.last;
     expect(frame.symbol, 'design.codeux.example.MainActivity.onCreate');
     expect(frame.source, 'MainActivity.kt:20');
     expect(frame.module, isNull);
+    expect(frame.relativePc, isNull);
   });
 
   test('a trace with no main thread gives none', () {

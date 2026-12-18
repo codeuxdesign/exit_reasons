@@ -9,7 +9,7 @@
 /// ```dart
 /// final exits = await ExitReasons.pending();
 /// for (final exit in exits) {
-///   count(exit.reason.wireName, side: exit.side, build: exit.build);
+///   add(exit.reason.wireName, exit.count, side: exit.side, build: exit.build);
 /// }
 /// // Only once the counts are safely stored:
 /// if (exits.isNotEmpty) {
@@ -21,7 +21,7 @@ library;
 import 'package:exit_reasons_platform_interface/exit_reasons_platform_interface.dart';
 
 export 'package:exit_reasons_platform_interface/exit_reasons_platform_interface.dart'
-    show ExitFrame, ExitReason, ExitRecord, ExitSide, ExitTrace;
+    show ExitFrame, ExitReason, ExitRecord, ExitSide, ExitTrace, maxPhaseBytes;
 
 /// How earlier runs of this app ended.
 abstract final class ExitReasons {
@@ -36,20 +36,28 @@ abstract final class ExitReasons {
   static Future<List<ExitRecord>> pending() =>
       ExitReasonsPlatform.instance.pending();
 
-  /// Acknowledges [upTo] and every record older than it. Pass the first
-  /// (newest) record from [pending] to acknowledge them all.
+  /// Acknowledges [upTo] and every older record [pending] returned in this
+  /// run. Pass the first (newest) record from [pending] to acknowledge them
+  /// all.
+  ///
+  /// Acknowledging records one at a time, oldest or newest first, is safe
+  /// too: an acknowledgement is never taken back. A record this run was not
+  /// handed is never acknowledged by covering it, even when it sorts as older.
   static Future<void> acknowledge(ExitRecord upTo) =>
       ExitReasonsPlatform.instance.acknowledge(upTo);
 
   /// Records what this run is doing, such as `export`, so that if it ends
   /// now its record carries it as [ExitRecord.phase]. Null clears it.
   ///
-  /// At most 64 bytes in UTF-8, and not empty; anything else throws an
-  /// [ArgumentError]. On Android it is written with the build into the
-  /// process state summary (`ActivityManager.setProcessStateSummary`), which
-  /// this plugin then owns: an app that writes its own summary as well will
-  /// overwrite it. Write a phase name, never anything the person typed: the
-  /// platform keeps it with the exit record.
-  static Future<void> setPhase(String? phase) =>
-      ExitReasonsPlatform.instance.setPhase(phase);
+  /// Not empty, at most [maxPhaseBytes] in UTF-8, and no control
+  /// characters; anything else throws an [ArgumentError] on every platform.
+  /// On Android it is written with the build into the process state summary
+  /// (`ActivityManager.setProcessStateSummary`), which this plugin then owns:
+  /// an app that writes its own summary as well will overwrite it. Write a
+  /// phase name, never anything the person typed: the platform keeps it with
+  /// the exit record.
+  static Future<void> setPhase(String? phase) async {
+    checkPhase(phase);
+    await ExitReasonsPlatform.instance.setPhase(phase);
+  }
 }

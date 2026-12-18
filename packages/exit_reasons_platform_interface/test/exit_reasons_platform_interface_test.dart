@@ -35,6 +35,33 @@ void main() {
     );
   });
 
+  test('a library inside an APK is named by its own file', () {
+    const frame = ExitFrame(
+      module: '/data/app/~~r==/a.b-x==/base.apk!libflutter.so',
+      relativePc: 1,
+    );
+    expect(frame.moduleName, 'libflutter.so');
+  });
+
+  test('checkPhase refuses what setPhase cannot write anywhere', () {
+    expect(() => checkPhase(''), throwsArgumentError);
+    expect(() => checkPhase('a\u001fb'), throwsArgumentError);
+    expect(() => checkPhase('a\nb'), throwsArgumentError);
+    expect(() => checkPhase('ü' * 33), throwsArgumentError); // 66 bytes
+    checkPhase(null);
+    checkPhase('export');
+    checkPhase('p' * maxPhaseBytes);
+  });
+
+  test('a record stands for one exit unless it says otherwise', () {
+    final record = ExitRecord(
+      reason: ExitReason.memory,
+      side: ExitSide.background,
+      timestamp: DateTime.utc(2026),
+    );
+    expect(record.count, 1);
+  });
+
   test('a managed frame prints its method and source', () {
     const frame = ExitFrame(symbol: 'a.B.c', source: 'B.java:1');
     expect(frame.moduleName, isNull);

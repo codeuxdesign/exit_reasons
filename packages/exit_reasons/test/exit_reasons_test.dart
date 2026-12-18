@@ -54,6 +54,18 @@ void main() {
     expect(fake.phases, ['import', null]);
   });
 
+  test('refuses a phase on every platform, before the platform sees it',
+      () async {
+    final fake = _FakePlatform();
+    ExitReasonsPlatform.instance = fake;
+    await expectLater(ExitReasons.setPhase(''), throwsArgumentError);
+    await expectLater(
+      ExitReasons.setPhase('x' * (maxPhaseBytes + 1)),
+      throwsArgumentError,
+    );
+    expect(fake.phases, isEmpty);
+  });
+
   test('every reason has a distinct wire name', () {
     final names = ExitReason.values.map((r) => r.wireName).toSet();
     expect(names, hasLength(ExitReason.values.length));

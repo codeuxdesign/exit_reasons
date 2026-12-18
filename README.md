@@ -32,6 +32,10 @@ flutter analyze --fatal-infos
 (cd packages/exit_reasons_android && flutter test)
 ```
 
+The example app sits outside the workspace, so that the copy published inside
+`exit_reasons` resolves on its own; its `pubspec_overrides.yaml` points it at
+the sources here. Run `flutter pub get` in `packages/exit_reasons/example` too.
+
 The example app has buttons that end it as a Kotlin crash, a native crash, a
 hang and `exit(3)`. Open it again to see the record.
 

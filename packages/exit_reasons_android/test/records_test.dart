@@ -98,6 +98,7 @@ void main() {
         reason: AndroidReason.memoryLimiter,
         status: 0,
         importance: 100,
+        processName: 'design.codeux.example',
         description: 'too much memory',
         summary: _bytes(StateSummary.encode('2.4.0+512', 'export')),
       );
@@ -107,6 +108,8 @@ void main() {
       expect(record.timestamp.isUtc, isTrue);
       expect(record.timestamp.millisecondsSinceEpoch, 1734500000123);
       expect(record.pid, 4242);
+      expect(record.processName, 'design.codeux.example');
+      expect(record.count, 1);
       expect(record.build, '2.4.0+512');
       expect(record.phase, 'export');
       expect(record.rawReason, 17);
@@ -140,77 +143,102 @@ void main() {
       expect((none.build, none.phase), (null, null));
     });
 
-    test('the longest phase allowed fits in 128 bytes with a long build', () {
-      final phase = 'p' * StateSummary.maxPhaseBytes;
-      StateSummary.checkPhase(phase);
-      final summary = StateSummary.encode('12.345.678+2147483647', phase);
-      expect(utf8.encode(summary).length, lessThanOrEqualTo(128));
-    });
-
-    test('refuses a phase it cannot write', () {
-      expect(() => StateSummary.checkPhase(''), throwsArgumentError);
-      expect(() => StateSummary.checkPhase('a\u001fb'), throwsArgumentError);
-      expect(
-        () => StateSummary.checkPhase('ü' * 33), // 66 bytes in UTF-8
-        throwsArgumentError,
-      );
-      StateSummary.checkPhase(null);
-      StateSummary.checkPhase('export');
+    test('a phase of the longest length fits with the separators', () {
+      // The Kotlin side shortens the build into whatever is left.
+      final head = utf8.encode(StateSummary.encode('', 'p' * maxPhaseBytes));
+      expect(head.length, lessThan(128 - 16), reason: 'room for a build');
     });
   });
 
-  group('newerThan', () {
-    // Newest first, as Android returns them.
+  group('acknowledgements', () {
+    // Newest first, as Android returns them: sorted by timestamp.
     final history = [
       RawExit(timestamp: 300, pid: 30, reason: 4),
       RawExit(timestamp: 200, pid: 20, reason: 2),
       RawExit(timestamp: 100, pid: 10, reason: 10),
     ];
+    final all = {'300/30', '200/20', '100/10'};
 
-    test('with no watermark every exit is new', () {
+    Set<String> ack(
+      String upTo, {
+      Set<String> acknowledged = const {},
+      Set<String>? handedOut,
+      List<RawExit>? from,
+    }) =>
+        acknowledgeUpTo(
+          history: from ?? history,
+          acknowledged: acknowledged,
+          handedOut: handedOut ?? all,
+          upTo: upTo,
+        );
+
+    test('with nothing acknowledged every exit is pending', () {
+      expect(unacknowledged(history, {}), history);
+    });
+
+    test('acknowledging the newest covers every exit handed out', () {
+      final keys = ack('300/30');
+      expect(keys, all);
+      expect(unacknowledged(history, keys), isEmpty);
+    });
+
+    test('acknowledging the middle one leaves the newer pending', () {
+      final keys = ack('200/20');
+      expect(keys, {'200/20', '100/10'});
+      expect(unacknowledged(history, keys).map((e) => e.pid), [30]);
+    });
+
+    test('acknowledging newest first, one by one, never takes one back', () {
+      var keys = <String>{};
+      for (final e in history) {
+        keys = ack(e.key, acknowledged: keys);
+        expect(unacknowledged(history, keys), isEmpty);
+      }
+    });
+
+    test('acknowledging oldest first, one by one, ends with all', () {
+      var keys = <String>{};
+      for (final e in history.reversed) {
+        keys = ack(e.key, acknowledged: keys);
+      }
+      expect(keys, all);
+    });
+
+    test('an exit stamped before the clock moved back is still reported', () {
+      // Recorded after the wall clock was set back, so Android sorts it
+      // below exits already acknowledged.
+      final moved = [...history, RawExit(timestamp: 150, pid: 40, reason: 4)]
+        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
       expect(
-        newerThan(history, watermarkTimestamp: null, watermarkPid: null),
-        history,
+        unacknowledged(moved, all).map((e) => e.pid),
+        [40],
       );
     });
 
-    test('takes the exits before the acknowledged one', () {
-      final fresh =
-          newerThan(history, watermarkTimestamp: 200, watermarkPid: 20);
-      expect(fresh.map((e) => e.pid), [30]);
+    test('covering never acknowledges an exit the app was not handed', () {
+      final moved = [...history, RawExit(timestamp: 150, pid: 40, reason: 4)]
+        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      final keys = ack('300/30', from: moved);
+      expect(keys, all, reason: '150/40 sorts after 300/30 but was not seen');
+      expect(unacknowledged(moved, keys).map((e) => e.pid), [40]);
     });
 
-    test('the newest acknowledged leaves nothing', () {
-      expect(
-        newerThan(history, watermarkTimestamp: 300, watermarkPid: 30),
-        isEmpty,
+    test('the same time with another pid is another exit', () {
+      final twin = [RawExit(timestamp: 300, pid: 31, reason: 4), ...history];
+      expect(unacknowledged(twin, all).map((e) => e.pid), [31]);
+    });
+
+    test('exits gone from Android\'s buffer are dropped from the set', () {
+      final keys = ack(
+        '300/30',
+        acknowledged: {'50/5', '200/20'},
+        handedOut: {'300/30'},
       );
+      expect(keys, {'300/30', '200/20'});
     });
 
-    test('matches by position, not by time, when the clock moved back', () {
-      // The newest exit happened after the clock was set back, so its time
-      // is earlier than the acknowledged one's.
-      final moved = [
-        RawExit(timestamp: 150, pid: 40, reason: 4),
-        ...history,
-      ];
-      final fresh = newerThan(moved, watermarkTimestamp: 300, watermarkPid: 30);
-      expect(fresh.map((e) => e.pid), [40]);
-    });
-
-    test('the same time with another pid is not the acknowledged exit', () {
-      final fresh =
-          newerThan(history, watermarkTimestamp: 300, watermarkPid: 99);
-      expect(fresh, isEmpty, reason: 'falls back to later than 300');
-      final fresh2 =
-          newerThan(history, watermarkTimestamp: 250, watermarkPid: 99);
-      expect(fresh2.map((e) => e.pid), [30]);
-    });
-
-    test('when the acknowledged exit left the buffer, later ones are new', () {
-      final fresh =
-          newerThan(history, watermarkTimestamp: 150, watermarkPid: 15);
-      expect(fresh.map((e) => e.pid), [30, 20]);
+    test('acknowledging an exit gone from the buffer adds nothing', () {
+      expect(ack('50/5', acknowledged: {'200/20'}), {'200/20'});
     });
   });
 }

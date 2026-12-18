@@ -38,7 +38,7 @@ void main() {
     history = {
       'sdk': 34,
       'lowMemoryKillReportSupported': true,
-      'watermark': null,
+      'acknowledged': <Object?>[],
       'records': <Object?>[],
     };
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -49,7 +49,16 @@ void main() {
           return history;
         case 'trace':
           final args = call.arguments as Map<Object?, Object?>;
-          return traces['${args['timestamp']}/${args['pid']}'];
+          final key = '${args['timestamp']}/${args['pid']}';
+          if (traces[key]?.isEmpty ?? false) {
+            // What a truncated, gzipped ANR trace does in Kotlin.
+            throw PlatformException(code: 'EOFException');
+          }
+          return traces[key];
+        case 'acknowledge':
+          final args = call.arguments as Map<Object?, Object?>;
+          history['acknowledged'] = args['keys'];
+          return null;
         default:
           return null;
       }
@@ -71,8 +80,8 @@ void main() {
     expect(await ExitReasonsAndroid().pending(), isEmpty);
   });
 
-  test('returns the exits past the watermark, newest first', () async {
-    history['watermark'] = {'timestamp': 100, 'pid': 10};
+  test('returns the exits not acknowledged, newest first', () async {
+    history['acknowledged'] = ['100/10'];
     history['records'] = [
       exit(300, 30, AndroidReason.memoryLimiter,
           importance: 100, summary: StateSummary.encode('2.4.0+512', 'export')),
@@ -129,13 +138,43 @@ void main() {
     expect(records.single.trace, isNull);
   });
 
-  test('acknowledges by timestamp and pid', () async {
-    history['records'] = [exit(1734500000123, 77, AndroidReason.crash)];
+  test('a trace that fails to read still reports the exit', () async {
+    history['records'] = [exit(300, 30, AndroidReason.anr)];
+    traces['300/30'] = Uint8List(0); // the mock throws for this one
+    final records = await ExitReasonsAndroid().pending();
+    expect(records.single.reason, ExitReason.hang);
+    expect(records.single.trace, isNull);
+  });
+
+  test('acknowledged exits do not come back, in this run or the next',
+      () async {
+    history['records'] = [
+      exit(1734500000123, 77, AndroidReason.crash),
+      exit(1734400000000, 66, AndroidReason.signaled),
+    ];
     final android = ExitReasonsAndroid();
-    final record = (await android.pending()).single;
-    await android.acknowledge(record);
+    final records = await android.pending();
+    await android.acknowledge(records.first);
     expect(calls.last.method, 'acknowledge');
-    expect(calls.last.arguments, {'timestamp': 1734500000123, 'pid': 77});
+    expect(
+      (calls.last.arguments as Map<Object?, Object?>)['keys'],
+      unorderedEquals(['1734500000123/77', '1734400000000/66']),
+    );
+    expect(await android.pending(), isEmpty);
+    expect(await ExitReasonsAndroid().pending(), isEmpty, reason: 'next run');
+  });
+
+  test('a newest-first loop of acknowledgements leaves nothing pending',
+      () async {
+    history['records'] = [
+      exit(300, 30, AndroidReason.crash),
+      exit(200, 20, AndroidReason.crash),
+      exit(100, 10, AndroidReason.crash),
+    ];
+    final android = ExitReasonsAndroid();
+    final records = await android.pending();
+    await Future.wait([for (final r in records) android.acknowledge(r)]);
+    expect(await ExitReasonsAndroid().pending(), isEmpty);
   });
 
   test('sets a phase, and refuses one it cannot write before calling',
@@ -147,7 +186,7 @@ void main() {
       {'phase': 'export'},
       {'phase': null},
     ]);
-    expect(() => android.setPhase('x' * 65), throwsArgumentError);
+    await expectLater(android.setPhase('x' * 65), throwsArgumentError);
     expect(calls, hasLength(2));
   });
 }

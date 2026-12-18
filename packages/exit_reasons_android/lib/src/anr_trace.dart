@@ -31,39 +31,59 @@ ExitTrace? mainThreadOfAnrTrace(String text) {
 
 final _javaFrame = RegExp(r'^at (\S+?)\((.*)\)$');
 
-// native: #00 pc 000000000004f1c8  /apex/.../libc.so (syscall+24) (BuildId: ab12)
-final _nativeFrame = RegExp(
-  r'^native: #\d+ pc ([0-9a-fA-F]+)\s+(\S+)'
-  r'(?: \((?!BuildId: )(.+?)\))?'
-  r'(?: \(BuildId: ([0-9a-fA-F]+)\))?',
-);
+// What ART's native stack dump prints, one frame a line:
+//   native: #00 pc 000000000004f1c8  /apex/…/libc.so (syscall+24) (BuildId: ab12)
+//   native: #03 pc 00000000001a2b3c  /data/app/…/base.apk (offset 9d1000) (???) (BuildId: cd34)
+// The symbol is always in parentheses, `???` when unknown, and can hold
+// parentheses itself, as in `((anonymous namespace)::Run+12)`. A library
+// loaded straight from the APK is named by the APK and its offset in it.
+final _nativeHead = RegExp(r'^native: #\d+ pc ([0-9a-fA-F]+)\s+');
+final _buildIdTail = RegExp(r'\s*\(BuildId: ([0-9a-fA-F]+)\)$');
+final _apkOffset = RegExp(r'^ \(offset [0-9a-fA-Fx]+\)');
 
 ExitFrame? _frame(String line) {
   final java = _javaFrame.firstMatch(line);
   if (java != null) {
     return ExitFrame(symbol: java[1], source: java[2]);
   }
-  final native = _nativeFrame.firstMatch(line);
-  if (native != null) {
-    String? symbol = native[3];
-    int? offset;
-    if (symbol != null) {
-      final plus = symbol.lastIndexOf('+');
-      final parsed = plus < 0 ? null : int.tryParse(symbol.substring(plus + 1));
-      if (parsed != null) {
-        offset = parsed;
-        symbol = symbol.substring(0, plus);
-      } else {
-        offset = 0;
-      }
-    }
-    return ExitFrame(
-      module: native[2],
-      relativePc: int.parse(native[1]!, radix: 16),
-      symbol: symbol,
-      symbolOffset: offset,
-      buildId: native[4],
-    );
+  final head = _nativeHead.firstMatch(line);
+  if (head == null) {
+    return null;
   }
-  return null;
+  var rest = line.substring(head.end);
+  final buildId = _buildIdTail.firstMatch(rest);
+  if (buildId != null) {
+    rest = rest.substring(0, buildId.start);
+  }
+  final moduleEnd = rest.indexOf(' (');
+  var module = moduleEnd < 0 ? rest : rest.substring(0, moduleEnd);
+  rest = moduleEnd < 0 ? '' : rest.substring(moduleEnd);
+  // A mapping whose file is gone, such as `/memfd:jit-cache (deleted)`.
+  if (rest.startsWith(' (deleted)')) {
+    module = '$module (deleted)';
+    rest = rest.substring(' (deleted)'.length);
+  }
+  final offset = _apkOffset.firstMatch(rest);
+  if (offset != null) {
+    rest = rest.substring(offset.end);
+  }
+  rest = rest.trim();
+  String? symbol;
+  int? symbolOffset;
+  if (rest.length > 2 && rest.startsWith('(') && rest.endsWith(')')) {
+    final inner = rest.substring(1, rest.length - 1);
+    if (inner != '???') {
+      final plus = inner.lastIndexOf('+');
+      final parsed = plus < 0 ? null : int.tryParse(inner.substring(plus + 1));
+      symbol = parsed == null ? inner : inner.substring(0, plus);
+      symbolOffset = parsed ?? 0;
+    }
+  }
+  return ExitFrame(
+    module: module.isEmpty || module == '???' ? null : module,
+    relativePc: int.parse(head[1]!, radix: 16),
+    symbol: symbol,
+    symbolOffset: symbolOffset,
+    buildId: buildId?[1],
+  );
 }

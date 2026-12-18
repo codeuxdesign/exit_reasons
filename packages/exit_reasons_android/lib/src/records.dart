@@ -73,17 +73,16 @@ ExitSide mapImportance(int importance) => importance == 100 || importance == 125
 /// The process state summary this package writes, and reads back from a
 /// record: a version marker, the build and the phase, separated by U+001F.
 ///
-/// Android caps the summary at 128 bytes, so the phase is capped at
-/// [maxPhaseBytes].
+/// Android caps the summary at 128 bytes. The phase is capped at
+/// [maxPhaseBytes] by [checkPhase], and the Kotlin side shortens the build
+/// when a long version name would overflow what is left.
 abstract final class StateSummary {
   /// The first field, naming this format.
   static const marker = 'er1';
 
-  /// Between the fields: U+001F, the unit separator.
+  /// Between the fields: U+001F, the unit separator, which [checkPhase]
+  /// refuses in a phase.
   static const separator = '\u001f';
-
-  /// The longest phase, in UTF-8 bytes.
-  static const maxPhaseBytes = 64;
 
   /// The summary for [build] and [phase].
   static String encode(String build, String? phase) =>
@@ -104,26 +103,6 @@ abstract final class StateSummary {
       phase: parts[2].isEmpty ? null : parts[2],
     );
   }
-
-  /// Throws an [ArgumentError] when [phase] cannot be written.
-  static void checkPhase(String? phase) {
-    if (phase == null) {
-      return;
-    }
-    if (phase.isEmpty) {
-      throw ArgumentError.value(phase, 'phase', 'is empty; pass null instead');
-    }
-    if (phase.contains(separator)) {
-      throw ArgumentError.value(phase, 'phase', 'contains U+001F');
-    }
-    if (utf8.encode(phase).length > maxPhaseBytes) {
-      throw ArgumentError.value(
-        phase,
-        'phase',
-        'is longer than $maxPhaseBytes bytes in UTF-8',
-      );
-    }
-  }
 }
 
 /// One `ApplicationExitInfo` as the Kotlin side sends it.
@@ -135,6 +114,7 @@ class RawExit {
         reason = m['reason']! as int,
         status = m['status']! as int,
         importance = m['importance']! as int,
+        processName = m['processName'] as String?,
         description = m['description'] as String?,
         summary = m['summary'] as Uint8List?;
 
@@ -145,6 +125,7 @@ class RawExit {
     required this.reason,
     this.status = 0,
     this.importance = 400,
+    this.processName,
     this.description,
     this.summary,
   });
@@ -164,41 +145,65 @@ class RawExit {
   /// `getImportance()`.
   final int importance;
 
+  /// `getProcessName()`.
+  final String? processName;
+
   /// `getDescription()`.
   final String? description;
 
   /// `getProcessStateSummary()`.
   final Uint8List? summary;
 
-  /// Whether this is the exit [timestamp] and [pid] name.
-  bool isAt(int timestamp, int pid) =>
-      this.timestamp == timestamp && this.pid == pid;
+  /// The name an acknowledgement stores this exit under.
+  String get key => exitKey(timestamp, pid);
 }
 
-/// The exits in [history] (newest first, as Android returns them) that came
-/// after the acknowledged one at [watermarkTimestamp] and [watermarkPid].
+/// The name an acknowledgement stores an exit under: its timestamp and pid
+/// together, because neither alone is unique.
+String exitKey(int timestamp, int pid) => '$timestamp/$pid';
+
+/// The exits in [history] that are not [acknowledged].
 ///
-/// The watermark is matched by timestamp and pid together, because the wall
-/// clock can move back; everything before the match is new. When the
-/// acknowledged exit has left Android's buffer there is nothing to match, and
-/// the exits later than its timestamp are new.
-List<RawExit> newerThan(
-  List<RawExit> history, {
-  required int? watermarkTimestamp,
-  required int? watermarkPid,
+/// Acknowledgements are a set of exits rather than a watermark, because
+/// Android sorts its history by timestamp: an exit recorded after the wall
+/// clock was set back sorts below ones already acknowledged, and a watermark
+/// would never report it.
+List<RawExit> unacknowledged(List<RawExit> history, Set<String> acknowledged) =>
+    [
+      for (final e in history)
+        if (!acknowledged.contains(e.key)) e,
+    ];
+
+/// The acknowledged set after acknowledging [upTo]: what was already
+/// acknowledged, [upTo], and every exit Android lists after [upTo] (older) that
+/// was [handedOut] to the app in this run.
+///
+/// Only exits still in [history] are kept, so the set never outgrows
+/// Android's buffer. An exit the app was never handed is never acknowledged,
+/// even when it sorts after [upTo]; that is the exit recorded after the clock
+/// went back, or one from another process of the app that ended while this
+/// one ran.
+Set<String> acknowledgeUpTo({
+  required List<RawExit> history,
+  required Set<String> acknowledged,
+  required Set<String> handedOut,
+  required String upTo,
 }) {
-  if (watermarkTimestamp == null || watermarkPid == null) {
-    return history;
-  }
-  final at =
-      history.indexWhere((e) => e.isAt(watermarkTimestamp, watermarkPid));
+  final keys = [for (final e in history) e.key];
+  final result = {
+    for (final k in keys)
+      if (acknowledged.contains(k)) k,
+  };
+  final at = keys.indexOf(upTo);
   if (at >= 0) {
-    return history.sublist(0, at);
+    result.add(upTo);
+    for (final k in keys.skip(at + 1)) {
+      if (handedOut.contains(k)) {
+        result.add(k);
+      }
+    }
   }
-  return [
-    for (final e in history)
-      if (e.timestamp > watermarkTimestamp) e,
-  ];
+  return result;
 }
 
 /// The [ExitRecord] for [raw], read on a device at API level [sdk].
@@ -215,6 +220,7 @@ ExitRecord toRecord(
     side: mapImportance(raw.importance),
     timestamp: DateTime.fromMillisecondsSinceEpoch(raw.timestamp, isUtc: true),
     pid: raw.pid,
+    processName: raw.processName,
     build: state.build,
     phase: state.phase,
     userIncludesUpdate: sdk < sdkPackageUpdated,

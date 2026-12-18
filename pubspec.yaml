@@ -6,7 +6,6 @@ environment:
 
 workspace:
   - packages/exit_reasons
-  - packages/exit_reasons/example
   - packages/exit_reasons_platform_interface
   - packages/exit_reasons_android
   - packages/exit_reasons_darwin

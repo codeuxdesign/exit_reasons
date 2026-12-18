@@ -1,0 +1,3 @@
+# Points the example at the repository's sources; a published copy resolves
+# the implementation packages from pub.dev instead.
+example/pubspec_overrides.yaml

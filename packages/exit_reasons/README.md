@@ -14,7 +14,7 @@ network access.
 | iOS, macOS | **Empty list. Nothing is implemented yet.** A MetricKit implementation is planned; until it ships, an empty list on Apple platforms means "not implemented", not "no exits" |
 | Web, Windows, Linux | Empty list |
 
-The API may change before 1.0.
+The API may change before 1.0. It needs Flutter 3.44 or later.
 
 ## Use
 
@@ -24,7 +24,7 @@ import 'package:exit_reasons/exit_reasons.dart';
 Future<void> reportExits() async {
   final exits = await ExitReasons.pending(); // newest first
   for (final exit in exits) {
-    myCounter.add('exit/${exit.side.name}/${exit.reason.wireName}');
+    myCounter.add('exit/${exit.side.name}/${exit.reason.wireName}', exit.count);
   }
   await myCounter.flush();
   // Only now, so a run that dies before the flush reports them again.
@@ -35,9 +35,19 @@ Future<void> reportExits() async {
 ```
 
 `pending()` returns the same records on every call and at every launch until
-`acknowledge` covers them. Acknowledging a record covers it and everything
-older. That order matters: an app that is crashing tends to crash early, and a
-watermark moved as soon as the records were read would lose them.
+`acknowledge` covers them. That order matters: an app that is crashing tends to
+crash early, and records marked as seen the moment they were read would be lost
+with the run that read them.
+
+Acknowledging a record covers it and every older record `pending()` returned in
+this run. An acknowledgement is never taken back, so acknowledging one record at
+a time, in either order, is safe. A record the app was never handed is never
+covered, even if it sorts as older; that is the exit recorded after the
+device's clock was set back.
+
+Count with `count`, not with the number of records. Android reports each exit
+on its own and `count` is always 1 there, but the planned Apple implementation
+will report MetricKit's daily totals as one record per reason.
 
 To know what a run was doing when it ended, set a phase:
 
@@ -58,7 +68,9 @@ ended (`2.4.0+512`), which after an update is not the one reading it.
 | `reason` | A closed set: `normal`, `crash`, `crash-native`, `memory`, `memory-pressure`, `hang`, `cpu`, `background-time`, `locked-file`, `bad-access`, `illegal-instruction`, `signaled`, `user`, `update`, `abnormal`, `other`. `wireName` gives the string |
 | `side` | `foreground` or `background` |
 | `timestamp` | When it ended, UTC |
-| `build`, `phase` | As the ended run recorded them; null if it recorded none |
+| `count` | How many exits the record stands for |
+| `processName` | Which of the app's processes ended, where the platform says |
+| `build`, `phase` | As the ended run recorded them; null if it recorded none, as for exits from before the app first ran with this plugin |
 | `trace` | The crashing thread's backtrace (native crash) or the main thread's (hang), when the platform kept one |
 | `rawReason`, `rawStatus`, `rawImportance`, `description` | The platform's own values, for your log |
 
@@ -77,6 +89,10 @@ ended (`2.4.0+512`), which after an update is not the one reading it.
 - **User and update are one reason before Android 14.** Up to API 33 Android
   reports an update as `REASON_USER_REQUESTED`, so there `user` may be an
   update, and `userIncludesUpdate` is true.
+- **Every process of the app.** An app with a service in its own process
+  (`:remote`) gets that process's exits too; `processName` tells them apart.
+- **The first launch with the plugin** reports what Android still holds from
+  before, up to its buffer's size, with `build` and `phase` null.
 - **Foreground** is `IMPORTANCE_FOREGROUND` and
   `IMPORTANCE_FOREGROUND_SERVICE`. Everything else is background. Background
   exits are mostly the system reclaiming cached processes, which is routine.
@@ -99,9 +115,11 @@ leaves the device is your decision. Two fields deserve care if you send them:
   under a directory that is random per install. `moduleName` gives the file
   name alone.
 
-The plugin reads only the crashing thread's frames and the signal name out of a
-tombstone, and only the main thread's frames out of an ANR trace. It never
-reads registers, memory, the abort message, logs or other threads.
+Android hands over a tombstone or an ANR trace whole. The plugin decodes only
+the crashing thread's frames and the signal name from a tombstone, and only the
+main thread's frames from an ANR trace. It never decodes registers, memory, the
+abort message, logs or other threads, and nothing it does not decode reaches
+your code.
 
 ## Packages
 

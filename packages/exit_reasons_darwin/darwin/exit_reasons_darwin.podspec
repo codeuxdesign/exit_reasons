@@ -13,8 +13,8 @@ anything yet; the MetricKit implementation is planned.
   s.source_files     = 'exit_reasons_darwin/Sources/exit_reasons_darwin/**/*.swift'
   s.ios.dependency 'Flutter'
   s.osx.dependency 'FlutterMacOS'
-  s.ios.deployment_target = '15.0'
-  s.osx.deployment_target = '12.0'
+  s.ios.deployment_target = '13.0'
+  s.osx.deployment_target = '10.15'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.swift_version = '5.0'
 end

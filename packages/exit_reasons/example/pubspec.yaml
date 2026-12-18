@@ -6,16 +6,19 @@ version: 1.0.0+1
 environment:
   sdk: ^3.14.0
 
-resolution: workspace
-
+# Not a member of the repository's pub workspace, so that the copy published
+# inside exit_reasons resolves on its own. pubspec_overrides.yaml points the
+# implementation packages at their sources in the repository.
 dependencies:
-  exit_reasons: ^0.1.0
+  exit_reasons:
+    path: ../
   ffi: ^2.1.0
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
 
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
 
