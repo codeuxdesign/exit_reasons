@@ -40,12 +40,13 @@ signal's name.
 A frame is `module` (the binary's file name, never a path), `buildId` (the
 binary's UUID) and `relativePc` (the offset into the binary's text segment),
 which symbolicate against the build's dSYMs. The offset is the same on every
-launch: `atos -l 0x100000000` given `0x100000000` plus the offset names the
-function. Older releases sent the binary's load address in place of that
-offset, and the plugin computes the offset from such a frame's address. Only
-the thread MetricKit attributes the diagnostic to is read: never other
-threads, the Objective-C exception's message, or the memory region
-description.
+launch: `atos -o` the binary in the dSYM, `-l 0x100000000`, given
+`0x100000000` plus the offset, names the function. Older releases sent the
+binary's load address in place of that offset, and the plugin computes the
+offset from such a frame's address; a frame they sent without an address has
+no `relativePc`. Only the thread MetricKit attributes the diagnostic to is
+read: never other threads, the Objective-C exception's message, or the memory
+region description.
 
 ## Counts
 

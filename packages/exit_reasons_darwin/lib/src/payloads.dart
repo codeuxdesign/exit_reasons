@@ -288,8 +288,11 @@ List<ExitFrame> crashingThread(Map<String, Object?>? tree) {
 }
 
 /// The smallest value `offsetIntoBinaryTextSegment` can take when it is a
-/// load address rather than an offset: arm64 Darwin maps no image below
-/// 4 GiB, and no text segment reaches that size.
+/// load address rather than an offset. A 64-bit Darwin process keeps its
+/// first 4 GiB unmapped as the zero page, on arm64 always and on x86_64
+/// unless an executable is linked with a smaller one, so no image loads
+/// below it; and no text segment reaches that size, so a true offset is
+/// always smaller.
 const loadAddressFloor = 0x100000000;
 
 /// A frame's program counter relative to its binary's text segment.
