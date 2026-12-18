@@ -5,6 +5,8 @@
   and each crash and hang diagnostic as a record with `count` 0 and a trace of
   the attributed thread's frames, with none when MetricKit named no thread.
   Payloads are kept on disk until every record in them is acknowledged.
+- A frame's `relativePc` is the offset into its binary's text segment, also
+  from releases that sent the load address in MetricKit's offset field.
 - `setPhase` still stores nothing: MetricKit has no place for a phase.
 
 ## 0.1.0
