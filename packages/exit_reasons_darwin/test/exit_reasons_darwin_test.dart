@@ -199,6 +199,18 @@ void main() {
     expect(store.payloads.keys, ['a']);
   });
 
+  test('a payload stored in a shape this version does not know is skipped '
+      'and kept', () async {
+    store
+      ..add('a', 'metric', day, fixture('metric_payload.json'))
+      ..add('later', 'signpost', crashTime, '{}')
+      ..payloads['bare'] = {'kind': 'metric'};
+    final records = await darwin.pending();
+    expect(records, hasLength(7));
+    await darwin.acknowledge(records);
+    expect(store.payloads.keys, ['later', 'bare']);
+  });
+
   test('refuses a record that pending did not return', () async {
     final stranger = ExitRecord(
       reason: ExitReason.crash,

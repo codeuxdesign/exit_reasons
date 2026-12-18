@@ -75,7 +75,7 @@ class ExitReasonsDarwin extends ExitReasonsPlatform {
     final m = await _channel.invokeMapMethod<String, Object?>('payloads');
     final payloads = [
       for (final p in (m?['payloads'] as List<Object?>? ?? const [])) ...[
-        StoredPayload.fromMap(p! as Map<Object?, Object?>),
+        if (_envelope(p) case final stored?) ...[stored],
       ],
     ]..sort(_newestFirst);
     final acked = m?['acknowledged'] as Map<Object?, Object?>? ?? const {};
@@ -89,6 +89,19 @@ class ExitReasonsDarwin extends ExitReasonsPlatform {
         },
       },
     );
+  }
+
+  /// The stored payload in [map], or null when it is not stored as this
+  /// version stores one, such as a kind only a later version writes. That one
+  /// is left out of [pending] and of every acknowledgement, so it stays
+  /// stored, and one such file cannot fail every call.
+  static StoredPayload? _envelope(Object? map) {
+    try {
+      return StoredPayload.fromMap(map! as Map<Object?, Object?>);
+    } catch (e) {
+      debugPrint('exit_reasons: skipping a stored payload: $e');
+      return null;
+    }
   }
 
   static int _newestFirst(StoredPayload a, StoredPayload b) {
