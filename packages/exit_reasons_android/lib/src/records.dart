@@ -165,11 +165,19 @@ String exitKey(int timestamp, int pid) => '$timestamp/$pid';
 /// How far after a process's first exit record another record of the same pid
 /// still describes the same death, in milliseconds.
 ///
-/// Android 17 records a Java crash twice for one pid, 13 to 21 ms apart, the
-/// second with an empty state summary (measured on a Galaxy S24 Ultra). Linux
-/// does not hand a pid out again within seconds, so ten seconds joins those
-/// records and never two processes.
+/// A Galaxy S24 Ultra on Android 17 records a Java crash twice for one pid,
+/// 13 to 21 ms apart, the second with an empty state summary. Linux does not
+/// hand a pid out again within seconds, so ten seconds joins those records
+/// and practically never two processes: only a clock set back between two
+/// deaths of a reused pid could bring them that close.
 const sameDeathMs = 10 * 1000;
+
+/// Whether [r] records the same death as a record of [pid] at [timestamp]
+/// that came first: the same pid, at most [sameDeathMs] later.
+bool sameDeath(int timestamp, int pid, RawExit r) =>
+    r.pid == pid &&
+    r.timestamp >= timestamp &&
+    r.timestamp - timestamp <= sameDeathMs;
 
 /// One process's death: every record Android keeps of it, earliest first.
 class Death {
@@ -195,7 +203,7 @@ List<Death> deaths(List<RawExit> history) {
   final latest = <int, List<RawExit>>{};
   for (final r in byTime) {
     final group = latest[r.pid];
-    if (group != null && r.timestamp - group.first.timestamp <= sameDeathMs) {
+    if (group != null && sameDeath(group.first.timestamp, group.first.pid, r)) {
       group.add(r);
     } else {
       final started = [r];

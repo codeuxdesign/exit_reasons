@@ -39,9 +39,11 @@ with the run that read them.
 
 `acknowledge` takes exactly the records it is given, so acknowledging the whole
 list at once, or one record at a time as each is stored, in any order, are both
-safe. An acknowledgement is never taken back. Records are told apart by their
-time and process id, not by their order, so an exit recorded after the device's
-clock was set back is still reported.
+safe. Await it before calling `pending()` again: a `pending()` that starts
+before it completes can return the same records. An acknowledgement is never
+taken back. Records are told apart by their time and process id, not by their
+order, so an exit recorded after the device's clock was set back is still
+reported.
 
 On Android, read and acknowledge exits from one process of the app, and from
 one Flutter engine in it. Acknowledgements made in another process are not seen
@@ -93,11 +95,11 @@ ended (`2.4.0+512`), which after an update is not the one reading it.
   reports an update as `REASON_USER_REQUESTED`, so there `user` may be an
   update, and `userIncludesUpdate` is true.
 - **One death, one record.** Android can record one death more than once: on
-  Android 17 a Java or Kotlin crash leaves two records of the same pid
-  milliseconds apart, the second without a state summary. Records of one pid
-  within ten seconds are reported as one, with the first record's time and
-  cause and the build and phase of whichever kept them, and acknowledging it
-  acknowledges them all.
+  a Galaxy S24 Ultra running Android 17, a Java or Kotlin crash leaves two
+  records of the same pid milliseconds apart, the second without a state
+  summary. Records of one pid within ten seconds are reported as one, with
+  the first record's time and cause and the build and phase of whichever kept
+  them, and acknowledging it acknowledges them all.
 - **Every process of the app.** An app with a service in its own process
   (`:remote`) gets that process's exits too; `processName` tells them apart.
 - **The first launch with the plugin** reports what Android still holds from

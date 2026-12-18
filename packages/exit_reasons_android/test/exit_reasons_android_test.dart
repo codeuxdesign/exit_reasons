@@ -200,6 +200,24 @@ void main() {
     expect(await ExitReasonsAndroid().pending(), isEmpty);
   });
 
+  test('a doubled crash stays acknowledged when its first record ages out',
+      () async {
+    history['records'] = [
+      exit(1797609853835, 12784, AndroidReason.crash, importance: 100),
+      exit(1797609853814, 12784, AndroidReason.crash, importance: 100),
+    ];
+    final android = ExitReasonsAndroid();
+    final records = await android.pending();
+    // Another exit pushes the oldest record out of Android's buffer before
+    // the app gets round to acknowledging.
+    history['records'] = [
+      exit(1797609900000, 13000, AndroidReason.crash),
+      exit(1797609853835, 12784, AndroidReason.crash, importance: 100),
+    ];
+    await android.acknowledge(records);
+    expect((await android.pending()).map((r) => r.pid), [13000]);
+  });
+
   test('acknowledging one record leaves every other one pending', () async {
     history['records'] = [
       exit(300, 30, AndroidReason.crash),

@@ -35,7 +35,7 @@ abstract final class ExitReasons {
       ExitReasonsPlatform.instance.pending();
 
   /// Acknowledges exactly [records], so [pending] does not return them again
-  /// in this run or any later one.
+  /// in this run or any later one, once the returned future completes.
   ///
   /// Pass the whole list from [pending] once everything made of it is
   /// stored, or one record at a time as each is: only the records named are

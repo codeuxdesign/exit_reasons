@@ -107,18 +107,23 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
   /// [pending] called once this one has completed reads the set it left.
   @override
   Future<void> acknowledge(Iterable<ExitRecord> records) async {
-    final leads = {
+    final leads = [
       for (final r in records)
-        exitKey(r.timestamp.millisecondsSinceEpoch, _pid(r)),
-    };
+        (timestamp: r.timestamp.millisecondsSinceEpoch, pid: _pid(r)),
+    ];
     if (leads.isEmpty) {
       return;
     }
     final h = await _history();
     final keys = {
-      ...leads,
-      for (final d in deaths(h.history))
-        if (leads.contains(d.lead.key)) ...d.keys,
+      for (final lead in leads) ...[
+        exitKey(lead.timestamp, lead.pid),
+        // Matched by time from the lead rather than by regrouping the new
+        // history, so a lead that has aged out of Android's buffer since
+        // [pending] still takes the records after it along.
+        for (final r in h.history)
+          if (sameDeath(lead.timestamp, lead.pid, r)) r.key,
+      ],
     };
     await _channel.invokeMethod<void>('acknowledge', {'keys': keys.toList()});
   }
