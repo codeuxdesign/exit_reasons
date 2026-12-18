@@ -322,13 +322,50 @@ void main() {
       );
     });
 
-    test('every frame of the iPhone payload is a true offset', () {
-      final records = recordsOf(
-        payload(PayloadKind.diagnostic, fixture('xr_crash_payload.json')),
+    test('a value at the floor is a load address', () {
+      expect(
+        relativePc({
+          'offsetIntoBinaryTextSegment': loadAddressFloor,
+          'address': loadAddressFloor + 0x42bc,
+        }),
+        0x42bc,
       );
+      expect(
+        relativePc({
+          'offsetIntoBinaryTextSegment': loadAddressFloor,
+          'address': loadAddressFloor,
+        }),
+        0,
+      );
+    });
+
+    test('every frame of the iPhone payload keeps the offset it was sent', () {
+      final json = fixture('xr_crash_payload.json');
+      final records = recordsOf(payload(PayloadKind.diagnostic, json));
       final frames = records.single.record.trace!.frames;
+
+      // The attributed thread's frames as the payload holds them, read here
+      // without the parser.
+      final decoded = jsonDecode(json) as Map<String, Object?>;
+      final diagnostic =
+          (decoded['crashDiagnostics']! as List<Object?>).single!
+              as Map<String, Object?>;
+      final tree = diagnostic['callStackTree']! as Map<String, Object?>;
+      final thread = (tree['callStacks']! as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .singleWhere((t) => t['threadAttributed'] == true);
+      final sent = <int>[];
+      var level = thread['callStackRootFrames'] as List<Object?>?;
+      while (level != null && level.isNotEmpty) {
+        final f = level.first! as Map<String, Object?>;
+        sent.add(f['offsetIntoBinaryTextSegment']! as int);
+        level = f['subFrames'] as List<Object?>?;
+      }
+
+      expect(sent, hasLength(55));
+      expect(sent.every((o) => o < loadAddressFloor), isTrue);
+      expect(frames.map((f) => f.relativePc).toList(), sent);
       expect(frames[4].relativePc, 0x12d840);
-      expect(frames.every((f) => f.relativePc! < loadAddressFloor), isTrue);
     });
 
     test('a runaway stack is cut at maxFrames', () {
