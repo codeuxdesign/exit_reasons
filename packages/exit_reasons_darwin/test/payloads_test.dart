@@ -5,8 +5,9 @@ import 'package:exit_reasons_darwin/src/payloads.dart';
 import 'package:exit_reasons_platform_interface/exit_reasons_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The fixtures were written by MetricKit's own `jsonRepresentation()`; the
-/// Swift files beside them say how.
+/// The fixtures were written by MetricKit's own `jsonRepresentation()`: two
+/// from values built by hand, as the Swift files beside them say, and
+/// `xr_crash_payload.json` by an iPhone after a crash.
 String fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 final end = DateTime.utc(2025, 12, 18, 23, 59);
@@ -361,6 +362,17 @@ void main() {
     });
 
     test('carries the attributed thread of twelve, innermost first', () {
+      final json =
+          jsonDecode(fixture('xr_crash_payload.json')) as Map<String, Object?>;
+      final diagnostic =
+          (json['crashDiagnostics']! as List<Object?>).single!
+              as Map<String, Object?>;
+      final tree = diagnostic['callStackTree']! as Map<String, Object?>;
+      final threads = (tree['callStacks']! as List<Object?>)
+          .cast<Map<String, Object?>>();
+      expect(threads, hasLength(12));
+      expect(threads.where((t) => t['threadAttributed'] == true), hasLength(1));
+
       final frames = crash.trace!.frames;
       expect(frames, hasLength(55));
       expect(frames.map((f) => f.moduleName).take(4), [
