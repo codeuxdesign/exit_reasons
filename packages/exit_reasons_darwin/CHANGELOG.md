@@ -2,9 +2,9 @@
 
 - Reports exits on iOS 14 and later and macOS 12 and later, from MetricKit:
   the daily exit counts as one record per reason and side with `count` set,
-  and each crash and hang diagnostic as a record with `count` 0 and the
-  attributed thread's frames. Payloads are kept on disk until every record in
-  them is acknowledged.
+  and each crash and hang diagnostic as a record with `count` 0 and a trace of
+  the attributed thread's frames, with none when MetricKit named no thread.
+  Payloads are kept on disk until every record in them is acknowledged.
 - `setPhase` still stores nothing: MetricKit has no place for a phase.
 
 ## 0.1.0

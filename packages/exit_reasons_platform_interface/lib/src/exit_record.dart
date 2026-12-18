@@ -161,6 +161,10 @@ class ExitRecord {
 
   /// The crashing thread's backtrace for a native crash, or the main
   /// thread's for a hang, when the platform kept one.
+  ///
+  /// On iOS and macOS every crash and hang diagnostic has a trace, and no
+  /// exit count has one. A diagnostic whose thread MetricKit did not name has
+  /// a trace with no frames, which still carries [ExitTrace.signalName].
   final ExitTrace? trace;
 
   /// The platform's own reason code, for logging. Android:
