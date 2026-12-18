@@ -198,11 +198,14 @@ List<KeyedRecord> diagnostics(Map<String, Object?> payload, DateTime end) => [
 /// [ExitReason.illegalInstruction], as in the exit counts; every other crash
 /// is [ExitReason.crashNative]. MetricKit does not say whether the app was in
 /// the foreground, so the side is [ExitSide.foreground].
+///
+/// The record always has a trace, with no frames when MetricKit attributed
+/// the crash to no thread, so that every diagnostic is told from an exit
+/// count by its trace and keeps its signal's name.
 ExitRecord crashRecord(Map<String, Object?> d, DateTime end) {
   final meta = _map(d['diagnosticMetaData']) ?? const {};
   final exceptionType = _int(meta['exceptionType']);
   final signal = _int(meta['signal']);
-  final trace = crashingThread(_map(d['callStackTree']));
   final signalName = signalNames[signal] ?? exceptionNames[exceptionType];
   return ExitRecord(
     reason: switch (exceptionType) {
@@ -215,9 +218,10 @@ ExitRecord crashRecord(Map<String, Object?> d, DateTime end) {
     count: 0,
     pid: _int(meta['pid']),
     build: _build(meta['appVersion'], meta['appBuildVersion']),
-    trace: trace == null
-        ? null
-        : ExitTrace(frames: trace, signalName: signalName),
+    trace: ExitTrace(
+      frames: crashingThread(_map(d['callStackTree'])),
+      signalName: signalName,
+    ),
     rawReason: exceptionType,
     rawStatus: signal,
     description: _string(meta['terminationReason']),
@@ -226,10 +230,9 @@ ExitRecord crashRecord(Map<String, Object?> d, DateTime end) {
 
 /// The record of one `MXHangDiagnostic`: [ExitReason.hang] in the
 /// foreground, with the hang's duration as MetricKit wrote it (`2.5 sec`) as
-/// the description.
+/// the description. Like a crash's, its trace is there even with no frames.
 ExitRecord hangRecord(Map<String, Object?> d, DateTime end) {
   final meta = _map(d['diagnosticMetaData']) ?? const {};
-  final trace = crashingThread(_map(d['callStackTree']));
   return ExitRecord(
     reason: ExitReason.hang,
     side: ExitSide.foreground,
@@ -237,7 +240,7 @@ ExitRecord hangRecord(Map<String, Object?> d, DateTime end) {
     count: 0,
     pid: _int(meta['pid']),
     build: _build(meta['appVersion'], meta['appBuildVersion']),
-    trace: trace == null ? null : ExitTrace(frames: trace),
+    trace: ExitTrace(frames: crashingThread(_map(d['callStackTree']))),
     description: _string(meta['hangDuration']),
   );
 }
@@ -247,16 +250,18 @@ ExitRecord hangRecord(Map<String, Object?> d, DateTime end) {
 const maxFrames = 512;
 
 /// The frames of the thread MetricKit attributes the diagnostic to, innermost
-/// first, or null when the tree has no such thread or holds no frames for it.
+/// first, or none when the tree has no such thread or holds no frames for it.
+/// Real payloads have been reported with no thread attributed
+/// (FB12739927).
 ///
 /// Only a tree with `callStackPerThread` is read: in one without, the stacks
 /// are samples aggregated across threads, not one thread's backtrace. In a
 /// per-thread tree each thread's root frame is the innermost frame, and each
 /// frame's one sub-frame is its caller. Every other thread is skipped without
 /// being read.
-List<ExitFrame>? crashingThread(Map<String, Object?>? tree) {
+List<ExitFrame> crashingThread(Map<String, Object?>? tree) {
   if (tree == null || tree['callStackPerThread'] != true) {
-    return null;
+    return const [];
   }
   final threads = _list(tree['callStacks']);
   final attributed = threads
@@ -264,7 +269,7 @@ List<ExitFrame>? crashingThread(Map<String, Object?>? tree) {
       .where((t) => t['threadAttributed'] == true)
       .firstOrNull;
   if (attributed == null) {
-    return null;
+    return const [];
   }
   final frames = <ExitFrame>[];
   var level = _list(attributed['callStackRootFrames']);
@@ -279,7 +284,7 @@ List<ExitFrame>? crashingThread(Map<String, Object?>? tree) {
     );
     level = _list(f['subFrames']);
   }
-  return frames.isEmpty ? null : frames;
+  return frames;
 }
 
 /// Darwin's signal numbers and their names.

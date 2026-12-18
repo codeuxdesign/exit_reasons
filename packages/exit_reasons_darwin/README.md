@@ -32,6 +32,11 @@ macOS 12 and later. Earlier releases build and return an empty list.
 - **Hang diagnostics** (`MXHangDiagnostic`): one `hang` record each, with the
   main thread's frames and the hang's duration as `description` (`2.5 sec`).
 
+Every diagnostic has a `trace` and no exit count has one, so `trace != null`
+tells them apart. When MetricKit attributes a diagnostic to no thread, which
+real payloads have shown, its trace has no frames and still carries the
+signal's name.
+
 A frame is `module` (the binary's file name, never a path), `buildId` (the
 binary's UUID) and `relativePc` (the offset into the binary's text segment),
 which symbolicate against the build's dSYMs. Only the thread MetricKit

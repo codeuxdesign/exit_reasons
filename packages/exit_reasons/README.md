@@ -137,7 +137,8 @@ which after an update is not the one reading it.
   ran out of time `background-time`. `build` is null for a day that ran more
   than one version.
 - **Diagnostics count 0.** Each crash diagnostic and each hang diagnostic is
-  one record with `count` 0 and a `trace`: the exit a crash diagnostic
+  one record with `count` 0 and a `trace`, which has no frames when
+  MetricKit named no thread but always has one: the exit a crash diagnostic
   describes is already in the day's counts, and a hang may have passed
   without ending the app. On macOS before 26 only diagnostics arrive, so
   nothing is counted there.

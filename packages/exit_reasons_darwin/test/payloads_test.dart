@@ -203,33 +203,66 @@ void main() {
       expect(crash.record.rawStatus, isNull);
     });
 
-    test('without an attributed thread there is no trace', () {
-      final json = edited('diagnostic_payload.json', (j) {
-        for (final t in _crashStacks(j)) {
-          (t! as Map<String, Object?>)['threadAttributed'] = false;
-        }
-      });
-      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
-      expect(crash.record.trace, isNull);
-      expect(crash.record.reason, ExitReason.badAccess);
-    });
+    test(
+      'without an attributed thread the trace has a signal and no frames',
+      () {
+        final json = edited('diagnostic_payload.json', (j) {
+          for (final t in _crashStacks(j)) {
+            (t! as Map<String, Object?>)['threadAttributed'] = false;
+          }
+        });
+        final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+        expect(crash.record.trace!.frames, isEmpty);
+        expect(crash.record.trace!.signalName, 'SIGSEGV');
+        expect(crash.record.reason, ExitReason.badAccess);
+      },
+    );
 
-    test('an attributed thread without frames has no trace', () {
-      final json = edited('diagnostic_payload.json', (j) {
-        (_crashStacks(j).first!
-                as Map<String, Object?>)['callStackRootFrames'] =
-            <Object?>[];
-      });
-      final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
-      expect(crash.record.trace, isNull);
-    });
+    test(
+      'an attributed thread without frames gives a trace without frames',
+      () {
+        final json = edited('diagnostic_payload.json', (j) {
+          (_crashStacks(j).first!
+                  as Map<String, Object?>)['callStackRootFrames'] =
+              <Object?>[];
+        });
+        final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
+        expect(crash.record.trace!.frames, isEmpty);
+        expect(crash.record.trace!.signalName, 'SIGSEGV');
+      },
+    );
 
     test('a tree aggregated across threads is not read as a backtrace', () {
       final json = edited('diagnostic_payload.json', (j) {
         _crashTree(j)['callStackPerThread'] = false;
       });
       final crash = recordsOf(payload(PayloadKind.diagnostic, json)).first;
-      expect(crash.record.trace, isNull);
+      expect(crash.record.trace!.frames, isEmpty);
+    });
+
+    test('a hang without a call stack still has a trace', () {
+      final json = edited('diagnostic_payload.json', (j) {
+        ((j['hangDiagnostics']! as List<Object?>).first!
+                as Map<String, Object?>)
+            .remove('callStackTree');
+      });
+      final hang = recordsOf(payload(PayloadKind.diagnostic, json)).last;
+      expect(hang.record.trace!.frames, isEmpty);
+      expect(hang.record.trace!.signalName, isNull);
+    });
+
+    test('every diagnostic has a trace and no exit count does', () {
+      final all = [
+        ...recordsOf(
+          payload(PayloadKind.diagnostic, fixture('diagnostic_payload.json')),
+        ),
+        ...recordsOf(
+          payload(PayloadKind.metric, fixture('metric_payload.json')),
+        ),
+      ];
+      for (final r in all) {
+        expect(r.record.trace != null, r.record.count == 0);
+      }
     });
 
     test('a runaway stack is cut at maxFrames', () {
@@ -254,7 +287,7 @@ void main() {
             'callStackRootFrames': [chain(2000)],
           },
         ],
-      })!;
+      });
       expect(frames, hasLength(maxFrames));
     });
 
