@@ -168,8 +168,9 @@ String exitKey(int timestamp, int pid) => '$timestamp/$pid';
 /// A Galaxy S24 Ultra on Android 17 records a Java crash twice for one pid,
 /// 13 to 21 ms apart, the second with an empty state summary. Linux does not
 /// hand a pid out again within seconds, so ten seconds joins those records
-/// and practically never two processes: only a clock set back between two
-/// deaths of a reused pid could bring them that close.
+/// and practically never two processes: only a pid handed out again within
+/// seconds, or a clock set back between two deaths of a reused pid, could
+/// bring them that close.
 const sameDeathMs = 10 * 1000;
 
 /// Whether [r] records the same death as a record of [pid] at [timestamp]

@@ -100,11 +100,12 @@ class ExitReasonsAndroid extends ExitReasonsPlatform {
     }
   }
 
-  /// Sends the keys of exactly [records], each with every other record
-  /// Android keeps of the same death, read again from the history. The Kotlin
-  /// side adds them to the stored set on its one worker thread, so
-  /// acknowledgements from two engines cannot overwrite each other, and a
-  /// [pending] called once this one has completed reads the set it left.
+  /// Sends the keys of exactly [records], each with every record of the same
+  /// pid up to [sameDeathMs] after it, read again from the history: the other
+  /// records Android keeps of the same death. The Kotlin side adds them to the
+  /// stored set on its one worker thread, so acknowledgements from two engines
+  /// cannot overwrite each other, and a [pending] called once this one has
+  /// completed reads the set it left.
   @override
   Future<void> acknowledge(Iterable<ExitRecord> records) async {
     final leads = [
