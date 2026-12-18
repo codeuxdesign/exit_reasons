@@ -10,6 +10,7 @@ analyzer:
 linter:
   rules:
     - always_declare_return_types
+    - always_put_control_body_on_new_line
     - curly_braces_in_flow_control_structures
     - prefer_final_locals
     - public_member_api_docs
