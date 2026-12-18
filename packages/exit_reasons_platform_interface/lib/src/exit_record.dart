@@ -112,15 +112,17 @@ class ExitRecord {
   final ExitSide side;
 
   /// When it ended, in UTC. For a record standing for several exits (see
-  /// [count]), the end of the period they were counted over.
+  /// [count]), or a diagnostic delivered for a period, the end of the period.
   final DateTime timestamp;
 
-  /// How many exits this record stands for.
+  /// How many exits this record stands for, so count with `count`, not with
+  /// the number of records.
   ///
-  /// Always 1 on Android, which reports each exit on its own. Platforms that
-  /// report only totals per period (MetricKit's daily exit counts, planned for
-  /// iOS and macOS) return one record per reason and side carrying the total,
-  /// so count with `count`, not with the number of records.
+  /// Always 1 on Android, which reports each exit on its own. On iOS and
+  /// macOS, MetricKit reports exits only as daily totals, as one record per
+  /// reason and side carrying the total, and a crash or hang diagnostic is a
+  /// record with a count of 0 and a [trace]: the detail of an exit already in
+  /// the totals, or of a hang that may not have ended the app.
   final int count;
 
   /// The process id, where the platform reports one.
@@ -162,11 +164,13 @@ class ExitRecord {
   final ExitTrace? trace;
 
   /// The platform's own reason code, for logging. Android:
-  /// `ApplicationExitInfo.getReason()`.
+  /// `ApplicationExitInfo.getReason()`. iOS and macOS: a crash diagnostic's
+  /// Mach exception type.
   final int? rawReason;
 
   /// The platform's exit status, for logging. Android:
-  /// `ApplicationExitInfo.getStatus()`, an exit code or a signal number.
+  /// `ApplicationExitInfo.getStatus()`, an exit code or a signal number. iOS
+  /// and macOS: a crash diagnostic's signal number.
   final int? rawStatus;
 
   /// The platform's importance code, for logging. Android:
@@ -223,7 +227,8 @@ class ExitFrame {
   /// it. On Android an app's own libraries sit under a path that is random
   /// per install, and a library loaded straight from the APK is named
   /// inside it (`…/base.apk!libapp.so`) or by the APK alone; see
-  /// [moduleName]. [buildId] identifies the library either way.
+  /// [moduleName]. [buildId] identifies the library either way. MetricKit
+  /// reports the binary's file name alone, and its UUID as [buildId].
   final String? module;
 
   /// The binary's build id, which identifies the symbols that match it.

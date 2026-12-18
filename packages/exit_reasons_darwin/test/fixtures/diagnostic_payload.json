@@ -1,0 +1,136 @@
+{
+  "timeStampEnd" : "2025-12-18 20:33:20",
+  "hangDiagnostics" : [
+    {
+      "callStackTree" : {
+        "callStacks" : [
+          {
+            "threadAttributed" : true,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "A11BF433-17AB-3F01-88BC-54C467CE6287",
+                "offsetIntoBinaryTextSegment" : 3284,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "4C4C4417-5555-3144-A1B2-C3D4E5F60718",
+                    "offsetIntoBinaryTextSegment" : 2268024,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "0BA28CE2-8718-3CB3-BEF4-6DD44464EBE2",
+                        "offsetIntoBinaryTextSegment" : 19484,
+                        "sampleCount" : 1,
+                        "binaryName" : "dyld",
+                        "address" : 6830000000
+                      }
+                    ],
+                    "binaryName" : "Runner",
+                    "address" : 4300000000
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 9817414868
+              }
+            ]
+          }
+        ],
+        "callStackPerThread" : true
+      },
+      "diagnosticMetaData" : {
+        "appBuildVersion" : "512",
+        "isTestFlightApp" : false,
+        "regionFormat" : "AT",
+        "appVersion" : "2.4.0",
+        "osVersion" : "iPhone OS 26.2 (23C55)",
+        "deviceType" : "iPhone11,8",
+        "bundleIdentifier" : "design.codeux.example",
+        "pid" : 4242,
+        "hangDuration" : "2.5 sec",
+        "platformArchitecture" : "arm64e",
+        "lowPowerModeEnabled" : false
+      },
+      "hangType" : "Unknown",
+      "version" : "1.0.0"
+    }
+  ],
+  "crashDiagnostics" : [
+    {
+      "version" : "1.0.0",
+      "callStackTree" : {
+        "callStacks" : [
+          {
+            "threadAttributed" : true,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "A11BF433-17AB-3F01-88BC-54C467CE6287",
+                "offsetIntoBinaryTextSegment" : 3284,
+                "sampleCount" : 1,
+                "subFrames" : [
+                  {
+                    "binaryUUID" : "9E1F23A4-0B5C-36D7-8E9F-A0B1C2D3E4F5",
+                    "offsetIntoBinaryTextSegment" : 1048576,
+                    "sampleCount" : 1,
+                    "subFrames" : [
+                      {
+                        "binaryUUID" : "4C4C4417-5555-3144-A1B2-C3D4E5F60718",
+                        "offsetIntoBinaryTextSegment" : 2268024,
+                        "sampleCount" : 1,
+                        "subFrames" : [
+                          {
+                            "binaryUUID" : "0BA28CE2-8718-3CB3-BEF4-6DD44464EBE2",
+                            "offsetIntoBinaryTextSegment" : 19484,
+                            "sampleCount" : 1,
+                            "binaryName" : "dyld",
+                            "address" : 6830000000
+                          }
+                        ],
+                        "binaryName" : "Runner",
+                        "address" : 4300000000
+                      }
+                    ],
+                    "binaryName" : "App",
+                    "address" : 4400000000
+                  }
+                ],
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 9817414868
+              }
+            ]
+          },
+          {
+            "threadAttributed" : false,
+            "callStackRootFrames" : [
+              {
+                "binaryUUID" : "A11BF433-17AB-3F01-88BC-54C467CE6287",
+                "offsetIntoBinaryTextSegment" : 4000,
+                "sampleCount" : 1,
+                "binaryName" : "libsystem_kernel.dylib",
+                "address" : 9817415584
+              }
+            ]
+          }
+        ],
+        "callStackPerThread" : true
+      },
+      "diagnosticMetaData" : {
+        "platformArchitecture" : "arm64e",
+        "terminationReason" : "Namespace SIGNAL, Code 11 Segmentation fault: 11",
+        "exceptionType" : 1,
+        "appBuildVersion" : "512",
+        "isTestFlightApp" : false,
+        "osVersion" : "iPhone OS 26.2 (23C55)",
+        "bundleIdentifier" : "design.codeux.example",
+        "deviceType" : "iPhone11,8",
+        "exceptionCode" : 1,
+        "virtualMemoryRegionInfo" : "0 is not in any region.",
+        "signal" : 11,
+        "regionFormat" : "AT",
+        "appVersion" : "2.4.0",
+        "pid" : 4242,
+        "lowPowerModeEnabled" : false
+      }
+    }
+  ],
+  "timeStampBegin" : "2025-12-18 20:33:20"
+}

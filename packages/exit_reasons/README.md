@@ -5,13 +5,14 @@ kill, a hang, the person swiping it away, an update. Read at the next launch,
 from what the operating system recorded, with no crash-reporting service and no
 network access.
 
-**Experimental. Android only so far.**
+**Experimental.**
 
 | Platform | Status |
 |---|---|
-| Android 11 (API 30) and later | Reports exits, from `ApplicationExitInfo` |
+| Android 11 (API 30) and later | Reports each exit, from `ApplicationExitInfo` |
 | Android 10 and earlier | Empty list: the API does not exist there |
-| iOS, macOS | **Empty list. Nothing is implemented yet.** A MetricKit implementation is planned; until it ships, an empty list on Apple platforms means "not implemented", not "no exits" |
+| iOS 14 and later, macOS 12 and later | Reports MetricKit's daily exit counts (on macOS from 26) and its crash and hang diagnostics; see [Apple details](#apple-details) |
+| Earlier iOS and macOS | Empty list |
 | Web, Windows, Linux | Empty list |
 
 The API may change before 1.0. It needs Flutter 3.44 or later.
@@ -45,14 +46,20 @@ taken back. Records are told apart by their time and process id, not by their
 order, so an exit recorded after the device's clock was set back is still
 reported.
 
+Pass `acknowledge` the record objects `pending()` returned. On iOS and macOS a
+record is known by the object itself, because nothing in its fields names the
+MetricKit payload it came from: a copy, such as one sent through another
+isolate, throws an `ArgumentError` there.
+
 On Android, read and acknowledge exits from one process of the app, and from
 one Flutter engine in it. Acknowledgements made in another process are not seen
 there and can be undone by it. A second engine in the same process, such as a
 background one, gets the same records, so it would count them twice.
 
 Count with `count`, not with the number of records. Android reports each exit
-on its own and `count` is always 1 there, but the planned Apple implementation
-will report MetricKit's daily totals as one record per reason.
+on its own and `count` is always 1 there. MetricKit reports a day's total as one
+record per reason and side, and a crash or hang diagnostic as a record with
+`count` 0, because the exit it describes is already in the day's total.
 
 To know what a run was doing when it ended, set a phase:
 
@@ -62,9 +69,11 @@ await ExitReasons.setPhase('export');
 await ExitReasons.setPhase(null);
 ```
 
-The record of a run that ends during the export carries `phase == 'export'`.
-Every record also carries `build`: the version and build number of the run that
-ended (`2.4.0+512`), which after an update is not the one reading it.
+On Android the record of a run that ends during the export carries
+`phase == 'export'`. MetricKit has no place for a phase, so on iOS and macOS
+`setPhase` checks its argument and stores nothing. Every record also carries
+`build`: the version and build number of the run that ended (`2.4.0+512`),
+which after an update is not the one reading it.
 
 ## What a record holds
 
@@ -116,21 +125,59 @@ ended (`2.4.0+512`), which after an update is not the one reading it.
   and on every `setPhase`. An app that also writes its own summary will
   overwrite it.
 
+## Apple details
+
+- **Daily exit counts.** MetricKit's `MXAppExitMetric` arrives about once a
+  day, on macOS only from macOS 26, as one record per reason and side with
+  the day's total in `count` and the end of the day as `timestamp`. Normal
+  exits are `normal`, memory limit `memory`, memory pressure
+  `memory-pressure`, CPU limit `cpu`, bad access `bad-access`, illegal
+  instruction `illegal-instruction`, abnormal `abnormal`, the watchdog `hang`,
+  a file lock held while suspended `locked-file`, and a background task that
+  ran out of time `background-time`. `build` is null for a day that ran more
+  than one version.
+- **Diagnostics count 0.** Each crash diagnostic and each hang diagnostic is
+  one record with `count` 0 and a `trace`: the exit a crash diagnostic
+  describes is already in the day's counts, and a hang may have passed
+  without ending the app. On macOS before 26 only diagnostics arrive, so
+  nothing is counted there.
+- **Diagnostic reasons.** `EXC_BAD_ACCESS` is `bad-access`,
+  `EXC_BAD_INSTRUCTION` is `illegal-instruction`, every other crash is
+  `crash-native`, and a hang diagnostic is `hang`. `trace.signalName` is the
+  signal (`SIGSEGV`), or without one the exception type (`EXC_BAD_ACCESS`).
+  `rawReason` is the exception type and `rawStatus` the signal. MetricKit does
+  not say which side a diagnostic's app was on, so it is `foreground`.
+- **Delivery.** MetricKit delivers a diagnostic at the next launch on iOS 15
+  and later and macOS 12 and later, and with the daily payload on iOS 14,
+  never at the crash. It delivers each payload once. The plugin stores every
+  payload it reports from in the app's Application Support directory until
+  each record in it is acknowledged, keeping at most the newest 100. Payloads
+  delivered before the app first ran with the plugin are not seen.
+- **Frames.** A frame's `module` is the binary's file name (`MyApp`, `App`,
+  `libsystem_kernel.dylib`), `buildId` its UUID, and `relativePc` the offset
+  into its text segment, which symbolicate against the build's dSYMs.
+
 ## Privacy
 
 The plugin sends nothing anywhere. It hands records to your Dart code, and what
 leaves the device is your decision. Two fields deserve care if you send them:
 
 - `description` is free text written by the system. Log it locally.
-- A frame's `module` is a full path, and on Android an app's own libraries sit
-  under a directory that is random per install. `moduleName` gives the file
-  name alone.
+- A frame's `module` is a full path on Android, where an app's own libraries
+  sit under a directory that is random per install. `moduleName` gives the
+  file name alone. MetricKit reports the file name only.
 
 Android hands over a tombstone or an ANR trace whole. The plugin decodes only
 the crashing thread's frames and the signal name from a tombstone, and only the
 main thread's frames from an ANR trace. It never decodes registers, memory, the
 abort message, logs or other threads, and nothing it does not decode reaches
 your code.
+
+MetricKit hands over a diagnostic whole, and the plugin keeps it on the device
+until it is acknowledged. It reads only the attributed thread's frames, the
+exception type, the signal, the termination reason, the version and the pid.
+It never reads other threads, the Objective-C exception's message or the
+memory region description into a record.
 
 ## Packages
 
@@ -139,4 +186,4 @@ This is a federated plugin. Apps depend on `exit_reasons` only.
 - [`exit_reasons`](https://pub.dev/packages/exit_reasons): the API apps use
 - [`exit_reasons_platform_interface`](https://pub.dev/packages/exit_reasons_platform_interface): the contract
 - [`exit_reasons_android`](https://pub.dev/packages/exit_reasons_android): Android
-- [`exit_reasons_darwin`](https://pub.dev/packages/exit_reasons_darwin): iOS and macOS, not implemented yet
+- [`exit_reasons_darwin`](https://pub.dev/packages/exit_reasons_darwin): iOS and macOS, from MetricKit
