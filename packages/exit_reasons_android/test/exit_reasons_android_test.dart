@@ -56,8 +56,9 @@ void main() {
           }
           return traces[key];
         case 'acknowledge':
-          // What the Kotlin side does: add the keys, keep only what Android
-          // still holds.
+          // A stand-in for Kotlin's mergeAcknowledged, which
+          // MergeAcknowledgedTest covers: add the keys, keep only what
+          // Android still holds.
           final args = call.arguments as Map<Object?, Object?>;
           final held = {
             for (final r in (history['records']! as List<Object?>)

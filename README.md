@@ -30,7 +30,11 @@ plugin:
 flutter pub get
 flutter analyze --fatal-infos
 (cd packages/exit_reasons_android && flutter test)
+(cd packages/exit_reasons/example/android && ./gradlew :exit_reasons_android:testDebugUnitTest)
 ```
+
+The Gradle line runs the Kotlin side's unit tests, and needs the example's
+`flutter build apk` to have run once.
 
 The example app sits outside the workspace, so that the copy published inside
 `exit_reasons` resolves on its own; its `pubspec_overrides.yaml` points it at

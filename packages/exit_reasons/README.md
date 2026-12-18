@@ -43,9 +43,10 @@ safe. An acknowledgement is never taken back. Records are told apart by their
 time and process id, not by their order, so an exit recorded after the device's
 clock was set back is still reported.
 
-On Android, read and acknowledge exits from one process of the app only. The
-acknowledgements are kept per app, and two processes writing them at once can
-bring an acknowledged record back.
+On Android, read and acknowledge exits from one process of the app, and from
+one Flutter engine in it. Acknowledgements made in another process are not seen
+there and can be undone by it. A second engine in the same process, such as a
+background one, gets the same records, so it would count them twice.
 
 Count with `count`, not with the number of records. Android reports each exit
 on its own and `count` is always 1 there, but the planned Apple implementation

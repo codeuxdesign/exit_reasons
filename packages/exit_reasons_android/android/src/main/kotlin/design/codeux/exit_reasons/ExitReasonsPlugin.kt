@@ -18,8 +18,8 @@ import java.util.concurrent.Executors
 
 /**
  * Hands Dart the process exits Android recorded for this app
- * (`ActivityManager.getHistoricalProcessExitReasons`, API 30), keeps the
- * acknowledged watermark, and writes the process state summary each record
+ * (`ActivityManager.getHistoricalProcessExitReasons`, API 30), keeps the set
+ * of acknowledged exits, and writes the process state summary each record
  * carries back.
  *
  * Everything that interprets a record lives in Dart, where it is tested; this
@@ -140,8 +140,9 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
      * The read, the merge and the write all happen here, on the one worker
      * thread every engine in the process shares, so two acknowledgements
      * cannot overwrite each other, and a history read queued after this one
-     * sees its result. Two processes of one app reading exits would still
-     * race: SharedPreferences is per process.
+     * sees its result. Another process of the same app does not see it:
+     * SharedPreferences caches the file per process, so exits are read and
+     * acknowledged from one process only.
      */
     private fun acknowledge(keys: List<String>) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
@@ -152,7 +153,7 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             .map { "${it.timestamp}/${it.pid}" }
             .toSet()
         val stored = prefs().getStringSet(KEY_ACKNOWLEDGED, null) ?: emptySet()
-        val next = HashSet((stored + keys).filter { it in held })
+        val next = HashSet(mergeAcknowledged(stored, keys, held))
         // commit, not apply: the set has to be on disk before Dart goes on,
         // or a death right after would bring the records back.
         val ok = prefs().edit()
@@ -173,6 +174,23 @@ class ExitReasonsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         const val MAX_TRACE_BYTES = 8 * 1024 * 1024
         val io = Executors.newSingleThreadExecutor()
     }
+}
+
+/**
+ * The acknowledged set after [keys] are acknowledged: [stored] plus [keys],
+ * less every key Android no longer [held].
+ *
+ * An empty [held] prunes nothing. Android returning no records at all is more
+ * likely a list not loaded yet than a buffer that emptied, and pruning on it
+ * would report every acknowledged exit again.
+ */
+internal fun mergeAcknowledged(
+    stored: Set<String>,
+    keys: Collection<String>,
+    held: Set<String>,
+): Set<String> {
+    val all = stored + keys
+    return if (held.isEmpty()) all else all.filterTo(HashSet()) { it in held }
 }
 
 /**

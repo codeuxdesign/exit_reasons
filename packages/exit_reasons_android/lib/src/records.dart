@@ -74,8 +74,8 @@ ExitSide mapImportance(int importance) => importance == 100 || importance == 125
 /// record: a version marker, the build and the phase, separated by U+001F.
 ///
 /// Android caps the summary at 128 bytes. The phase is capped at
-/// [maxPhaseBytes] by [checkPhase], and the Kotlin side shortens the build
-/// when a long version name would overflow what is left.
+/// [maxPhaseBytes] by [checkPhase], and the Kotlin side shortens the version
+/// name, never the build number, when it would overflow what is left.
 abstract final class StateSummary {
   /// The first field, naming this format.
   static const marker = 'er1';

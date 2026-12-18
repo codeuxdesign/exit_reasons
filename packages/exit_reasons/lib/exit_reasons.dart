@@ -26,9 +26,9 @@ abstract final class ExitReasons {
   /// The ends of earlier runs that have not been acknowledged, newest first.
   ///
   /// The same records come back on every call, and at every launch, until
-  /// [acknowledge] covers them. That is deliberate: acknowledge only after
-  /// whatever you made of the records is safely stored, so a run that dies in
-  /// between reports them again rather than losing them.
+  /// they are passed to [acknowledge]. That is deliberate: acknowledge only
+  /// after whatever you made of the records is safely stored, so a run that
+  /// dies in between reports them again rather than losing them.
   ///
   /// Empty where the platform reports nothing (see the library docs).
   static Future<List<ExitRecord>> pending() =>
