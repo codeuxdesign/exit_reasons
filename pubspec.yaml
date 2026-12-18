@@ -1,0 +1,15 @@
+name: exit_reasons_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+workspace:
+  - packages/exit_reasons
+  - packages/exit_reasons/example
+  - packages/exit_reasons_platform_interface
+  - packages/exit_reasons_android
+  - packages/exit_reasons_darwin
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

@@ -1,0 +1,153 @@
+import 'dart:convert';
+
+import 'package:exit_reasons_android/exit_reasons_android.dart';
+import 'package:exit_reasons_android/src/records.dart';
+import 'package:exit_reasons_platform_interface/exit_reasons_platform_interface.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channel = MethodChannel(ExitReasonsAndroid.channelName);
+  late List<MethodCall> calls;
+  late Map<String, Object?> history;
+  late Map<String, Uint8List?> traces;
+
+  Map<String, Object?> exit(
+    int timestamp,
+    int pid,
+    int reason, {
+    int importance = 400,
+    String? summary,
+  }) =>
+      {
+        'timestamp': timestamp,
+        'pid': pid,
+        'reason': reason,
+        'status': 0,
+        'importance': importance,
+        'description': null,
+        'summary':
+            summary == null ? null : Uint8List.fromList(utf8.encode(summary)),
+      };
+
+  setUp(() {
+    calls = [];
+    traces = {};
+    history = {
+      'sdk': 34,
+      'lowMemoryKillReportSupported': true,
+      'watermark': null,
+      'records': <Object?>[],
+    };
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      switch (call.method) {
+        case 'history':
+          return history;
+        case 'trace':
+          final args = call.arguments as Map<Object?, Object?>;
+          return traces['${args['timestamp']}/${args['pid']}'];
+        default:
+          return null;
+      }
+    });
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+  });
+
+  test('registers itself as the platform instance', () {
+    ExitReasonsAndroid.registerWith();
+    expect(ExitReasonsPlatform.instance, isA<ExitReasonsAndroid>());
+  });
+
+  test('below API 30 there is nothing', () async {
+    history = {'sdk': 29, 'records': <Object?>[]};
+    expect(await ExitReasonsAndroid().pending(), isEmpty);
+  });
+
+  test('returns the exits past the watermark, newest first', () async {
+    history['watermark'] = {'timestamp': 100, 'pid': 10};
+    history['records'] = [
+      exit(300, 30, AndroidReason.memoryLimiter,
+          importance: 100, summary: StateSummary.encode('2.4.0+512', 'export')),
+      exit(200, 20, AndroidReason.userRequested),
+      exit(100, 10, AndroidReason.crash),
+    ];
+    final records = await ExitReasonsAndroid().pending();
+    expect(records.map((r) => (r.pid, r.reason, r.side)), [
+      (30, ExitReason.memory, ExitSide.foreground),
+      (20, ExitReason.user, ExitSide.background),
+    ]);
+    expect(records.first.build, '2.4.0+512');
+    expect(records.first.phase, 'export');
+    expect(calls.map((c) => c.method), ['history'],
+        reason: 'no trace is read for these reasons');
+  });
+
+  test('reads a trace for a native crash and an ANR only', () async {
+    history['records'] = [
+      exit(300, 30, AndroidReason.anr),
+      exit(200, 20, AndroidReason.crashNative),
+      exit(100, 10, AndroidReason.crash),
+    ];
+    traces['300/30'] = Uint8List.fromList(utf8.encode(
+      '"main" prio=5 tid=1 Native\n  at a.B.c(B.java:1)\n\n',
+    ));
+    traces['200/20'] = null; // overwritten in Android's shared buffer
+    final records = await ExitReasonsAndroid().pending();
+    expect(
+      calls.where((c) => c.method == 'trace').map((c) => c.arguments),
+      [
+        {'timestamp': 300, 'pid': 30},
+        {'timestamp': 200, 'pid': 20},
+      ],
+    );
+    expect(records[0].trace!.frames.single.symbol, 'a.B.c');
+    expect(records[1].trace, isNull);
+    expect(records[2].trace, isNull);
+  });
+
+  test('on API 30 a native crash is a count only', () async {
+    history['sdk'] = 30;
+    history['records'] = [exit(200, 20, AndroidReason.crashNative)];
+    final records = await ExitReasonsAndroid().pending();
+    expect(records.single.reason, ExitReason.crashNative);
+    expect(calls.map((c) => c.method), ['history']);
+  });
+
+  test('an unreadable tombstone still counts the exit', () async {
+    history['records'] = [exit(200, 20, AndroidReason.crashNative)];
+    traces['200/20'] = Uint8List.fromList([0x07]); // field 0: malformed
+    final records = await ExitReasonsAndroid().pending();
+    expect(records.single.reason, ExitReason.crashNative);
+    expect(records.single.trace, isNull);
+  });
+
+  test('acknowledges by timestamp and pid', () async {
+    history['records'] = [exit(1734500000123, 77, AndroidReason.crash)];
+    final android = ExitReasonsAndroid();
+    final record = (await android.pending()).single;
+    await android.acknowledge(record);
+    expect(calls.last.method, 'acknowledge');
+    expect(calls.last.arguments, {'timestamp': 1734500000123, 'pid': 77});
+  });
+
+  test('sets a phase, and refuses one it cannot write before calling',
+      () async {
+    final android = ExitReasonsAndroid();
+    await android.setPhase('export');
+    await android.setPhase(null);
+    expect(calls.map((c) => c.arguments), [
+      {'phase': 'export'},
+      {'phase': null},
+    ]);
+    expect(() => android.setPhase('x' * 65), throwsArgumentError);
+    expect(calls, hasLength(2));
+  });
+}

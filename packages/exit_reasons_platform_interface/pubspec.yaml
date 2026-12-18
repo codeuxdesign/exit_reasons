@@ -1,0 +1,24 @@
+name: exit_reasons_platform_interface
+description: The common platform interface for the exit_reasons plugin, which reports how an app's earlier runs ended.
+version: 0.1.0
+repository: https://github.com/codeuxdesign/exit_reasons/tree/main/packages/exit_reasons_platform_interface
+issue_tracker: https://github.com/codeuxdesign/exit_reasons/issues
+topics:
+  - crash-reporting
+  - diagnostics
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  meta: ^1.15.0
+  plugin_platform_interface: ^2.1.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,23 @@
+name: exit_reasons_example
+description: Shows how earlier runs of this example ended, and ends it in the ways exit_reasons can report.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  exit_reasons: ^0.1.0
+  ffi: ^2.1.0
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

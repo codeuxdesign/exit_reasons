@@ -1,0 +1,36 @@
+name: exit_reasons_darwin
+description: The iOS and macOS package of exit_reasons. It does not report anything yet; the MetricKit implementation is planned.
+version: 0.1.0
+repository: https://github.com/codeuxdesign/exit_reasons/tree/main/packages/exit_reasons_darwin
+issue_tracker: https://github.com/codeuxdesign/exit_reasons/issues
+topics:
+  - crash-reporting
+  - diagnostics
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+resolution: workspace
+
+flutter:
+  plugin:
+    implements: exit_reasons
+    platforms:
+      ios:
+        pluginClass: ExitReasonsPlugin
+        dartPluginClass: ExitReasonsDarwin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: ExitReasonsPlugin
+        dartPluginClass: ExitReasonsDarwin
+        sharedDarwinSource: true
+
+dependencies:
+  exit_reasons_platform_interface: ^0.1.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
